@@ -1,0 +1,34 @@
+# API keys, local environment settings, and credentials
+*api-key*
+*api_key*
+*apikey*
+.env
+.env.*
+credentials.json
+secrets.json
+*.pem
+*.key
+
+# Archived Git metadata
+/Proposal-git-backup-*/
+
+# Python environments and generated caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Dependencies, editor state, and operating-system files
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+*.tmp
+*.swp
