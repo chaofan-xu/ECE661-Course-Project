@@ -1,0 +1,10 @@
+{
+  "name": "smoke_cpu",
+  "method": "baseline",
+  "backend": "cpu",
+  "epochs": 2,
+  "batch_size": 8,
+  "synthetic": true,
+  "synthetic_train_size": 16,
+  "synthetic_val_size": 11
+}

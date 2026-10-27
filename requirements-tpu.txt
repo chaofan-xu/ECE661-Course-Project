@@ -1,0 +1,5 @@
+# Native TorchTPU candidate. Linux x86_64, glibc >= 2.31, Python 3.11/3.12.
+# The v0.2.0 wheel supports torch >= 2.11.0 and <= 2.15.0.
+-r requirements-cpu.txt
+torch_tpu==0.2.0
+libtpu==0.0.50

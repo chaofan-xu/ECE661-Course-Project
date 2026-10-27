@@ -1,0 +1,9 @@
+# Legacy fallback only: use a separate virtual environment from TorchTPU.
+# Do not compare experiments across backends without a new common pilot.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.0+cpu
+torchvision==0.24.0+cpu
+torch_xla[tpu]==2.9.0
+libtpu==0.0.21
+numpy==2.3.3
+Pillow==11.3.0

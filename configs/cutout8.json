@@ -1,0 +1,5 @@
+{
+  "name": "cutout8_s42",
+  "method": "cutout",
+  "cutout_length": 8
+}

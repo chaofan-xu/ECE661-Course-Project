@@ -8,7 +8,7 @@
 - 项目名称：Regularization and Robustness of ResNet 20 on CIFAR 10。
 - 成员：Chaofan Xu、Jianqi Feng、Kaixiang Yao。
 - 核心问题：比较 Cutout、Mixup、旋转预测辅助任务及其组合，研究干净准确率的收益是否延伸到损坏图像和对抗样本，并衡量训练成本。
-- 当前仓库包含 proposal 和课程资料，尚无训练实现、依赖文件或测试入口；不要假设已有可运行的训练命令或已完成的结果。
+- 当前仓库已新增 `src/ece661/` 共享训练管线、固定依赖、`configs/` 与 `tests/`。安装、训练、恢复和验证入口见 `README.md`；TPU 操作见 `docs/TPU_SETUP.md`，实际验证状态见 `docs/VALIDATION.md`。代码存在不代表 TPU 已验证或正式实验已完成。
 
 | 来源 | 使用范围 |
 |---|---|
@@ -43,7 +43,7 @@
 | 优化器 | SGD；momentum 0.9；weight decay 0.0001 |
 | 训练长度 | 160 epochs |
 | 学习率 | 初始 0.1；第 80、120 epoch 各降低至原来的十分之一 |
-| 计算平台 | 课程 `ece661` CLI；单芯片 v6e-1 TPU；兼容的 PyTorch TPU 后端 |
+| 计算平台 | 课程 `ece661` CLI；单芯片 v6e-1 TPU；TorchTPU 候选后端，另有独立 XLA 兼容入口，均待硬件 pilot |
 
 - 固定并保存随机种子、分层划分索引、完整配置和软件版本。
 - 测试集仅在模型选择完成后使用；不得以 clean、corruption 或 FGSM 测试结果调参或选择配置。
@@ -155,3 +155,10 @@
 - 不读取、回显或写入文档中的真实 API key；代码通过本地环境变量或受忽略的配置读取，不硬编码。提交前核对待提交文件和密钥忽略规则。
 - 数据集、批量损坏图像、大型检查点和大量日志使用合适的外部/共享存储，避免直接纳入普通 Git 历史；仓库保留可复现配置、说明与必要汇总结果。
 - 后续新增实现后，应补充真实的安装、训练、评估和验证命令；未运行的 TPU 实验或检查必须明确标为未验证。
+
+## 10. 基础设施更新（2026-10-26）
+
+- 已实现 CIFAR ResNet-20、模型内归一化、固定分层索引、基线/Cutout 训练、旋转目标 pilot、验证选优、epoch 边界恢复、源码/环境快照；尚未完成正式训练、Mixup、损坏评估或 FGSM。
+- [Google 官方文档](https://docs.cloud.google.com/tpu/docs/pytorch-on-tpu)（页面更新 2026-10-22）现推荐新任务采用 TorchTPU；PyTorch/XLA 文档已提示弃用。候选版本和来源记录于 TPU 指南，不能在硬件 pilot 前视为冻结环境。
+- 固定 batch 的当前实现为训练 `drop_last=True`（每完整 epoch 44,928 张，随机略过 72 张），验证尾批 padding 后使用 mask，完整统计仍为 5,000 张。此实现细节需在 pilot 后核对并固定，不改变 45,000/5,000 成员划分。
+- 公开门户当前分配截止说明与本地 PPT 的 10 月 23 日节点存在差异，见 TPU 指南；本次未登录账户、未确认额度，继续采用原预算约束并以 TA 明确答复为准。
