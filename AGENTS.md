@@ -162,3 +162,11 @@
 - [Google 官方文档](https://docs.cloud.google.com/tpu/docs/pytorch-on-tpu)（页面更新 2026-10-22）现推荐新任务采用 TorchTPU；PyTorch/XLA 文档已提示弃用。候选版本和来源记录于 TPU 指南，不能在硬件 pilot 前视为冻结环境。
 - 固定 batch 的当前实现为训练 `drop_last=True`（每完整 epoch 44,928 张，随机略过 72 张），验证尾批 padding 后使用 mask，完整统计仍为 5,000 张。此实现细节需在 pilot 后核对并固定，不改变 45,000/5,000 成员划分。
 - 公开门户当前分配截止说明与本地 PPT 的 10 月 23 日节点存在差异，见 TPU 指南；本次未登录账户、未确认额度，继续采用原预算约束并以 TA 明确答复为准。
+
+## 11. 真实数据 CPU pilot 更新（2026-11-07）
+
+- 已完成官方 CIFAR-10 Python 数据包下载，MD5 与官方一致；真实训练图像形状、每类数量和固定 45,000/5,000 分层划分已验证。
+- `configs/pilot_cpu_real.json` 已在 CPU 完成两轮基线短训练：每轮最多 20 个训练 batch，验证覆盖全部 5,000 张图像。第二轮验证准确率为 16.80%，仅为单种子短训练功能检查。
+- 已验证参数更新、SGD 状态及日志保存，并重新加载最佳检查点复算完整验证集，结果一致。记录见 `docs/REAL_DATA_PILOT.md` 及 `results/pilots/baseline_cpu_real_s42.json`。
+- 本机多个工作树复用主检出目录被忽略的 `data/`，通过 `--data-root` 和 `--split-path` 显式指定；原始训练产物仍保存于运行工作树被忽略的 `runs/`。不要复制数据或检查点到普通 Git 历史。
+- 本次没有加载官方测试分区用于建模或评估，没有启动 TPU，也未完成正式 160-epoch 实验、损坏评估或 FGSM。正式实验仍须先完成硬件 pilot 并冻结协议。

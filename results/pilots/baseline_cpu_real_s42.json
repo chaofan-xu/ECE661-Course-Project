@@ -1,0 +1,191 @@
+{
+  "status": "verified",
+  "verified_utc": "2026-11-08T04:52:18.807154+00:00",
+  "local_date": "2026-11-07",
+  "local_timezone": "America/New_York",
+  "purpose": "Real CIFAR-10 CPU short-training pipeline pilot; not a formal experiment",
+  "method": "baseline",
+  "backend": "cpu",
+  "precision": "float32",
+  "synthetic": false,
+  "pilot": true,
+  "selection_eligible": false,
+  "official_test_used": false,
+  "tpu_used": false,
+  "git_revision": "c0445bb25ac1b3ad4e74c98ca70e9c11313d9d74",
+  "source_manifest": {
+    "configs/baseline.json": "9266e637b4588a973dd02aa494f4e5af4c9c0f843b237d3f5e77ac8a08df8200",
+    "configs/cutout16.json": "79683e2a31e99ac85f66f634316ee1bf074ce575efb6c0db4578d888515056e0",
+    "configs/cutout8.json": "45f2c3a905bfa2a166fd448c8322c6f65d9fe356d90c18345954ed1aef1ca897",
+    "configs/pilot_cpu_real.json": "f2cf9517eb5df14e1e58d77191e5ae669d74e382a014439f604a75b9535fa8b5",
+    "configs/rotation_pilot.json": "6c26d740bb061f02025a5fac436b8e7b2d15bc5a3a4c5c0e5d985378604784ad",
+    "configs/smoke_cpu.json": "2c180d56746ea2e49874eefa2023ade3d35309aae89c6b8bdb2899f448d97e73",
+    "pyproject.toml": "91ea99ba83f9f43099853d846173e2cce2dc82ff8b9e97f07ac920dc2628b742",
+    "requirements-cpu.txt": "11535927d522cac7c69e1024b65a5055f2367c10af3ffb5106ac8bec3f537aca",
+    "requirements-tpu.txt": "b75be25b08e75c3a9b0a1c62c2da61e80dfa41816dbfbd4dc3422ad689d5fec9",
+    "requirements-xla.txt": "ef2fe2e14357730237e9ee70f2bdf7979694ccbb2ddd94c0496915bfeef2c7f9",
+    "src/ece661/__init__.py": "a8cbac49935953765d2f3004a5c6b1810500f093060d9e70e38b3b079f33c24e",
+    "src/ece661/config.py": "1a076780792cdac5ee70112683c43da728708f7d77f5c49838f7a929edbfe433",
+    "src/ece661/data.py": "8e1d887bfacf3414a4eedac3d3dc97b27c9af52c5cc551fa074bb86ba3232721",
+    "src/ece661/models.py": "55c9dd97ad2caf4d77068f6be9ce3c3f02b829b88a98a8c3b11d3be5f777383d",
+    "src/ece661/objectives.py": "1825348efd35e9e34a3ab28d2b9522fe6d6d432cb5f72e50e590e00e57e1c749",
+    "src/ece661/pilot.py": "308da199fa0684a5ab71f662851d78f6c8b91ce28bfd11eda9e7b0cf49517349",
+    "src/ece661/runtime.py": "40b30c3cbcbb4c3da6318fc75da74a2f359257aa9e5a1229bfdac762600bcdd9",
+    "src/ece661/train.py": "bd6065af2a65dcdd97f3bc71e8ec4f3c94659a079d8115ec86b7398ceec212b9"
+  },
+  "dataset": {
+    "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+    "redirected_source_url": "https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz",
+    "archive_bytes": 170498071,
+    "md5": "c58f30108f718f92721af3b95e74349a",
+    "expected_md5": "c58f30108f718f92721af3b95e74349a",
+    "sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "official_train_samples": 50000,
+    "train_class_counts": [
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000,
+      5000
+    ]
+  },
+  "split": {
+    "seed": 661,
+    "train_size": 45000,
+    "validation_size": 5000,
+    "train_class_counts": [
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500
+    ],
+    "validation_class_counts": [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "sha256": "b2129b9e668077353afc3288e36064d780973eee185007703cf87f2e340adabf"
+  },
+  "training": {
+    "seed": 42,
+    "epochs": 2,
+    "batch_size": 128,
+    "max_train_batches": 20,
+    "max_val_batches": null,
+    "learning_rate": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "cpu_threads": 4,
+    "num_workers": 0,
+    "validation_padding_masked": true,
+    "session_seconds": 10.323920500002714
+  },
+  "environment": {
+    "packages": {
+      "ece661-regularization": "0.1.0",
+      "libtpu": null,
+      "numpy": "2.3.3",
+      "torch": "2.11.0+cpu",
+      "torch-tpu": null,
+      "torch-xla": null,
+      "torchvision": "0.26.0+cpu"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "metrics": [
+    {
+      "epoch": 1,
+      "learning_rate": 0.1,
+      "train": {
+        "loss": 2.335789108276367,
+        "classification_loss": 2.335789108276367,
+        "auxiliary_loss": 0.0,
+        "accuracy": 0.17890625,
+        "samples": 2560,
+        "seconds": 2.507853899998736,
+        "images_per_second": 1020.7931171753229,
+        "first_step_seconds": 0.13254330000199843
+      },
+      "validation": {
+        "loss": 7.4858171875,
+        "accuracy": 0.1164,
+        "samples": 5000,
+        "seconds": 1.1159011999989161
+      }
+    },
+    {
+      "epoch": 2,
+      "learning_rate": 0.1,
+      "train": {
+        "loss": 2.0111930847167967,
+        "classification_loss": 2.0111930847167967,
+        "auxiliary_loss": 0.0,
+        "accuracy": 0.24375,
+        "samples": 2560,
+        "seconds": 3.2110653999989154,
+        "images_per_second": 797.2431829014957,
+        "first_step_seconds": 0.10109029999875929
+      },
+      "validation": {
+        "loss": 2.7534328125,
+        "accuracy": 0.168,
+        "samples": 5000,
+        "seconds": 1.3773140999983298
+      }
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "checkpoint_model_reload_verified": true,
+    "checkpoint_reloaded_validation": {
+      "loss": 2.7534328125,
+      "accuracy": 0.168,
+      "samples": 5000
+    },
+    "best_epoch": 2,
+    "changed_state_tensors": 97,
+    "validation_batches_per_epoch": 40,
+    "validation_real_samples_in_last_batch": 8
+  },
+  "artifacts": {
+    "best.pt": {
+      "path": "runs/baseline_cpu_real_s42/best.pt",
+      "bytes": 2232219,
+      "sha256": "77edc07caaf43b48be84fd8a3a5ccbf7739cade2fa0ab0324280657517442bb9"
+    },
+    "last.pt": {
+      "path": "runs/baseline_cpu_real_s42/last.pt",
+      "bytes": 2232219,
+      "sha256": "b1b73ed207e3fe61d62d36edf4202e4eddd9aeaf87fba6e7f5b164f80d46adda"
+    },
+    "metrics.jsonl": {
+      "path": "runs/baseline_cpu_real_s42/metrics.jsonl",
+      "bytes": 798,
+      "sha256": "b8208cf5f2fc787105fe87861e3c666681d09abaaa7b56991ddab7a6d460b90a"
+    },
+    "split.npz": {
+      "path": "runs/baseline_cpu_real_s42/split.npz",
+      "bytes": 142577,
+      "sha256": "b2129b9e668077353afc3288e36064d780973eee185007703cf87f2e340adabf"
+    }
+  }
+}

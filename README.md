@@ -1,6 +1,6 @@
 # ECE 661 · ResNet-20 正则化与鲁棒性
 
-同学 A 的第一阶段基础设施：共享训练管线、CIFAR ResNet-20、基线与 Cutout、CPU/TPU pilot。当前已在本机 CPU 验证；TPU 环境安装、算子兼容、耗时、收敛和本组额度均需在真实课程 VM 上确认。具体检查记录见 [验证记录](docs/VALIDATION.md)。
+同学 A 的第一阶段基础设施：共享训练管线、CIFAR ResNet-20、基线与 Cutout、CPU/TPU pilot。本机单元检查及真实 CIFAR-10 短训练已通过；TPU 环境安装、算子兼容、耗时、收敛和本组额度均需在真实课程 VM 上确认。具体检查记录见 [验证记录](docs/VALIDATION.md)。
 
 ## 本机快速开始
 
@@ -24,6 +24,8 @@ py -3.12 -m venv .venv
 ```
 
 首次下载约 163 MiB；数据、划分及日志均被 Git 忽略。下载需要网络，已存在的数据会校验完整性。训练代码只读取官方训练分区，独立测试分区不参与训练、验证或选参。
+
+2026-11-07 已完成真实数据 CPU pilot：每轮训练 20 个 batch，完整验证 5,000 张图像，共两轮。配置为 `configs/pilot_cpu_real.json`；数据复用主检出目录的共享 `data/`，路径覆盖、原始产物和结果说明见 [真实数据 pilot 记录](docs/REAL_DATA_PILOT.md)。该短训练用于验证管线，正式训练仍为 160 epochs。
 
 ## 在课程 TPU 上运行
 
