@@ -1,6 +1,6 @@
 # ECE 661 · ResNet-20 正则化与鲁棒性
 
-同学 A 的第一阶段基础设施：共享训练管线、CIFAR ResNet-20、基线与 Cutout、CPU/TPU pilot。本机单元检查及真实 CIFAR-10 短训练已通过；TPU 环境安装、算子兼容、耗时、收敛和本组额度均需在真实课程 VM 上确认。具体检查记录见 [验证记录](docs/VALIDATION.md)。
+项目已具备共享训练管线、CIFAR ResNet-20、基线、Cutout、Mixup 与 Cutout + Mixup，以及 CPU/TPU pilot 入口。基线已通过本机单元检查及真实 CIFAR-10 短训练；Mixup 的实际检查范围见 [验证记录](docs/VALIDATION.md)。TPU 环境安装、算子兼容、耗时、收敛和本组额度均需在真实课程 VM 上确认。
 
 ## 本机快速开始
 
@@ -49,6 +49,7 @@ Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供�
 - 共享增强：padding=4 随机裁剪及水平翻转。SGD：batch 128、LR 0.1、momentum 0.9、weight decay 1e-4；第 **80、120 个 epoch 开始**分别降至 0.01、0.001，epoch 从 1 计数。
 - 训练 `drop_last=True` 保持固定形状：45,000 中每个完整 epoch 处理 44,928 张，随机顺序中末尾 72 张略过，每个 epoch 重新打乱。验证最后一批补齐到 128，用 mask 排除补齐项，完整验证仍计 5,000 张。该批处理细节需在 pilot 后随协议固定。
 - Cutout 每图一个 mask，原始像素以通道均值填充；中心可以位于边缘，方形在边界裁切。所有方法使用相同精度和数据划分。
+- Mixup 每个训练 batch 采样一个 `lambda ~ Beta(alpha, alpha)`，输入插值与双标签交叉熵使用同一 lambda、同一配对排列。Beta 和排列在 CPU 上用已有检查点保存的随机状态生成，再传到训练设备；Cutout + Mixup 复用同一目标函数，输入在共享 trainer 中先做 Cutout。验证不执行这两种增强。
 - `rotation_pilot.json` 提供 C 同学的兼容性入口：未旋转图分类损失，加权四个方向旋转损失均值。四次额外前向/反向都计入训练耗时。该入口不代表 C 同学已完成正式实验。
 
 每个 `output_root/name/` 保存以下内容：
@@ -88,9 +89,27 @@ Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供�
 | `ece661.objectives` | `register_objective(name, function)`；函数接收 `(model, images, labels, config)` 并返回 `LossOutput` |
 | `ece661.train` | `run(config, resume=False)`；统一验证、日志及检查点，不需各写一套 trainer |
 
-B 同学后续实现 `mixup` / `cutout_mixup` 并注册，已有 `mixup_alpha` 配置字段。传入目标函数的图像已先做 Cutout，可直接满足先 Cutout 后 Mixup 的顺序；同一 lambda 必须用于输入和双标签损失。当前没有实现 Mixup，未注册的方法会明确报错。辅助方法的训练准确率仅为原标签诊断值；选优一律使用未混合、未旋转的分类验证准确率。
+`mixup` / `cutout_mixup` 已在 `ece661.objectives.OBJECTIVES` 中注册，均使用 `mixup_objective`，可以直接通过原有 `python -m ece661.train` 入口运行。`mixup_alpha`、`cutout_length` 和 `rotation_weight` 的组合会被校验，防止遗漏参数或误启用其他方法。混合或辅助方法的训练准确率仅为原标签诊断值；选优一律使用未混合、未旋转的分类验证准确率。
 
-若注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。正式损坏评估、FGSM、配置选优与完整九配置实验尚未执行。
+### B 同学的实验配置
+
+| 配置 | 用途与状态 |
+|---|---|
+| `configs/mixup_alpha02.json` | Mixup，alpha=0.2，运行名 `mixup_alpha02_s42` |
+| `configs/mixup_alpha10.json` | Mixup，alpha=1.0，运行名 `mixup_alpha10_s42` |
+| `configs/cutout_mixup.json` | 组合的待选参模板；两个参数暂为 0，直接加载会报错，不会启动训练 |
+
+未指定字段继承 `TrainConfig` 默认值，包括 160 epochs、batch 128、训练种子 42 和划分种子 661；JSON 文件之间没有继承关系。组合仅在两个 Cutout 和两个 Mixup 单项正式实验完成后，分别依据完整验证集准确率确定 `cutout_length`（8 或 16）与 `mixup_alpha`（0.2 或 1.0），再填写模板。在运行记录中保留所选单项的运行名、最佳验证准确率及对应检查点，不再搜索组合参数，也不能用测试集选参。
+
+安装本机环境后，可先执行以下真实数据短训练；这是限制训练及验证 batch 数的功能检查，不能用于正式选参：
+
+```powershell
+.\.venv\Scripts\python.exe -m ece661.train --config configs/mixup_alpha02.json --name mixup_alpha02_cpu_pilot --epochs 2 --max-train-batches 5 --max-val-batches 2 --download
+```
+
+另一 alpha 使用 `configs/mixup_alpha10.json` 和不同运行名。正式 TPU 实验仍须先通过硬件 pilot 并冻结协议，再将上文基线命令中的 `--config` 与 `--name` 替换为相应 Mixup 配置和运行名，保留共享路径及后端参数，不添加短训练限制。组合模板填好选定参数后使用同一个入口。
+
+若后续注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。正式损坏评估、FGSM、配置选优与完整九配置实验尚未执行。
 
 ## 来源与当前范围
 

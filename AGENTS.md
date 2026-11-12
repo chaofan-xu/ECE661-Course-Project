@@ -170,3 +170,10 @@
 - 已验证参数更新、SGD 状态及日志保存，并重新加载最佳检查点复算完整验证集，结果一致。记录见 `docs/REAL_DATA_PILOT.md` 及 `results/pilots/baseline_cpu_real_s42.json`。
 - 本机多个工作树复用主检出目录被忽略的 `data/`，通过 `--data-root` 和 `--split-path` 显式指定；原始训练产物仍保存于运行工作树被忽略的 `runs/`。不要复制数据或检查点到普通 Git 历史。
 - 本次没有加载官方测试分区用于建模或评估，没有启动 TPU，也未完成正式 160-epoch 实验、损坏评估或 FGSM。正式实验仍须先完成硬件 pilot 并冻结协议。
+
+## 12. Mixup 实现与本机检查更新（2026-11-11）
+
+- 已在 `src/ece661/objectives.py` 实现并注册 `mixup`、`cutout_mixup`，复用共享 trainer 的先 Cutout 后 Mixup 顺序；同一个 batch 级 Beta 样本与配对排列用于输入插值及双标签加权交叉熵。未修改模型、数据划分、trainer 或依赖版本。
+- 已新增 `configs/mixup_alpha02.json`、`configs/mixup_alpha10.json`。`configs/cutout_mixup.json` 为待单项验证选优后填写的模板，当前两个参数为 0，配置校验会阻止启动；不得将本机功能检查使用的参数视为已选定参数。
+- Python 3.12.13 与固定 CPU 依赖下 19 项 unittest 通过，包括 Mixup 损失与梯度、组合顺序、验证无混合和两种新方法的 epoch 边界恢复一致性；两种方法的合成数据命令行 smoke 已通过。当前本机验证环境为被忽略的 `.venv-check/`，具体命令和范围见 `docs/VALIDATION.md`。
+- 本次未执行 Mixup 的真实 CIFAR-10 短训练、正式训练或 TPU 检查，也未使用官方测试分区。完整九配置实验、单项选优、损坏评估与 FGSM 仍待执行。

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Callable
 
+import numpy as np
 import torch
 from torch.nn import functional as F
 
@@ -41,6 +42,21 @@ def classification_objective(model, images, labels, config):
     return LossOutput(ce, logits, ce, ce.new_zeros(()))
 
 
+def mixup_objective(model, images, labels, config):
+    """Mix inputs and both label losses with one batch-wide Beta sample.
+
+    Cutout, when enabled, has already been applied by the shared trainer.
+    Sample on CPU with checkpointed RNGs to avoid accelerator Beta/randperm
+    requirements; transfer the scalar weight and fixed-shape permutation.
+    """
+    weight = torch.tensor(np.random.beta(config.mixup_alpha, config.mixup_alpha), dtype=images.dtype).to(images.device)
+    permutation = torch.randperm(len(labels), device="cpu").to(images.device)
+    mixed = weight * images + (1 - weight) * images[permutation]
+    logits = model(mixed)
+    ce = weight * F.cross_entropy(logits, labels) + (1 - weight) * F.cross_entropy(logits, labels[permutation])
+    return LossOutput(ce, logits, ce, ce.new_zeros(()))
+
+
 def rotation_objective(model, images, labels, config):
     """CE(unrotated) + weight * mean(CE(rotation k), k=0..3).
 
@@ -59,6 +75,8 @@ def rotation_objective(model, images, labels, config):
 OBJECTIVES: dict[str, Callable] = {
     "baseline": classification_objective,
     "cutout": classification_objective,
+    "mixup": mixup_objective,
+    "cutout_mixup": mixup_objective,
     "rotation": rotation_objective,
     "cutout_rotation": rotation_objective,
 }

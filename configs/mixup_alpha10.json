@@ -1,0 +1,5 @@
+{
+  "name": "mixup_alpha10_s42",
+  "method": "mixup",
+  "mixup_alpha": 1.0
+}

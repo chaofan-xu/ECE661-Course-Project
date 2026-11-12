@@ -72,6 +72,10 @@ class TrainConfig:
             raise ValueError("baseline cannot enable auxiliary regularization")
         if self.method == "cutout" and (not self.cutout_length or self.rotation_weight):
             raise ValueError("cutout requires cutout_length > 0 and rotation_weight = 0")
+        if self.method == "mixup" and (self.mixup_alpha <= 0 or self.cutout_length or self.rotation_weight):
+            raise ValueError("mixup requires mixup_alpha > 0, cutout_length = 0 and rotation_weight = 0")
+        if self.method == "cutout_mixup" and (self.mixup_alpha <= 0 or not self.cutout_length or self.rotation_weight):
+            raise ValueError("cutout_mixup requires mixup_alpha > 0, cutout_length > 0 and rotation_weight = 0; select parameters on validation first")
         if self.method == "rotation" and (self.rotation_weight <= 0 or self.cutout_length):
             raise ValueError("rotation requires rotation_weight > 0 and cutout_length = 0")
         if self.method == "cutout_rotation" and (not self.cutout_length or self.rotation_weight <= 0):

@@ -1,0 +1,6 @@
+{
+  "name": "cutout_mixup_s42",
+  "method": "cutout_mixup",
+  "cutout_length": 0,
+  "mixup_alpha": 0.0
+}

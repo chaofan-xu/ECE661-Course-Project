@@ -18,9 +18,9 @@ from torch.utils.data import DataLoader, TensorDataset
 from ece661.config import TrainConfig, learning_rate_for_epoch
 from ece661.data import SyntheticCIFAR10, load_or_create_split
 from ece661.models import CIFAR10_MEAN
-from ece661.objectives import cutout, rotation_objective
+from ece661.objectives import cutout, mixup_objective, rotation_objective
 from ece661.runtime import Runtime
-from ece661.train import evaluate, run
+from ece661.train import evaluate, run, train_epoch
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -41,6 +41,46 @@ class ConfigurationTests(unittest.TestCase):
                 TrainConfig.from_file(path)
 
 
+    def test_mixup_rejects_missing_or_conflicting_parameters(self):
+        for method, length in (("mixup", 0), ("cutout_mixup", 8)):
+            valid = TrainConfig(method=method, cutout_length=length, mixup_alpha=0.2)
+            valid.validate()
+            for alpha in (0, -0.2, float("nan"), float("inf"), True):
+                with self.subTest(method=method, alpha=alpha), self.assertRaises(ValueError):
+                    replace(valid, mixup_alpha=alpha).validate()
+            with self.subTest(method=method), self.assertRaisesRegex(ValueError, method):
+                replace(valid, rotation_weight=0.1).validate()
+        with self.assertRaisesRegex(ValueError, "mixup"):
+            TrainConfig(method="mixup", mixup_alpha=0.2, cutout_length=8).validate()
+        with self.assertRaisesRegex(ValueError, "cutout_mixup"):
+            TrainConfig(method="cutout_mixup", mixup_alpha=0.2).validate()
+        with self.assertRaisesRegex(ValueError, "select parameters on validation first"):
+            TrainConfig(method="cutout_mixup").validate()
+        for method in ("baseline", "cutout", "rotation", "cutout_rotation"):
+            with self.subTest(method=method), self.assertRaisesRegex(ValueError, "registered objective"):
+                TrainConfig(method=method, cutout_length=8 if "cutout" in method else 0,
+                            rotation_weight=0.1 if "rotation" in method else 0, mixup_alpha=0.2).validate()
+
+    def test_mixup_configs_preserve_protocol_and_combination_requires_selection(self):
+        configs = Path(__file__).resolve().parents[1] / "configs"
+        for filename, alpha in (("mixup_alpha02.json", 0.2), ("mixup_alpha10.json", 1.0)):
+            with self.subTest(filename=filename):
+                config = TrainConfig.from_file(configs / filename)
+                self.assertEqual((config.method, config.mixup_alpha, config.cutout_length), ("mixup", alpha, 0))
+                self.assertEqual((config.seed, config.split_seed, config.epochs, config.batch_size), (42, 661, 160, 128))
+                self.assertEqual((config.learning_rate, config.momentum, config.weight_decay, config.milestones),
+                                 (0.1, 0.9, 0.0001, (80, 120)))
+                self.assertFalse(config.is_pilot)
+        combination = TrainConfig(**json.loads((configs / "cutout_mixup.json").read_text(encoding="utf-8")))
+        self.assertEqual(combination.method, "cutout_mixup")
+        for length in (8, 16):
+            for alpha in (0.2, 1.0):
+                with self.subTest(length=length, alpha=alpha):
+                    selected = replace(combination, cutout_length=length, mixup_alpha=alpha).validate()
+                    self.assertEqual((selected.seed, selected.split_seed, selected.epochs, selected.batch_size), (42, 661, 160, 128))
+                    self.assertFalse(selected.is_pilot)
+
+
 class ObjectiveTests(unittest.TestCase):
     def test_cutout_fills_one_exact_square_with_raw_channel_mean(self):
         images = torch.ones(2, 3, 32, 32)
@@ -52,6 +92,72 @@ class ObjectiveTests(unittest.TestCase):
         expected = torch.tensor(CIFAR10_MEAN).view(1, 3, 1, 1).expand(2, 3, 8, 8)
         torch.testing.assert_close(masked[:, :, 12:20, 12:20], expected)
         self.assertTrue(torch.equal(images, torch.ones_like(images)))
+
+    def test_mixup_uses_one_weight_for_inputs_and_both_label_losses_and_gradients(self):
+        torch.manual_seed(19)
+        model = nn.Sequential(nn.Flatten(), nn.Linear(3 * 32 * 32, 10))
+        images = torch.rand(3, 3, 32, 32, requires_grad=True)
+        labels = torch.tensor([2, 7, 4])
+        original_images, original_labels = images.detach().clone(), labels.clone()
+        permutation = torch.tensor([2, 0, 1])
+        for alpha in (0.2, 1.0):
+            for weight in (0.0, 0.25, 1.0):
+                with self.subTest(alpha=alpha, weight=weight):
+                    model.zero_grad(set_to_none=True)
+                    images.grad = None
+                    seen = []
+                    handle = model.register_forward_pre_hook(lambda _module, inputs: seen.append(inputs[0].detach()))
+                    try:
+                        with patch("ece661.objectives.np.random.beta", return_value=weight) as beta:
+                            with patch("ece661.objectives.torch.randperm", return_value=permutation) as randperm:
+                                result = mixup_objective(model, images, labels, TrainConfig(method="mixup", mixup_alpha=alpha))
+                    finally:
+                        handle.remove()
+                    beta.assert_called_once_with(alpha, alpha)
+                    randperm.assert_called_once_with(len(labels), device="cpu")
+                    expected_images = weight * images + (1 - weight) * images[permutation]
+                    torch.testing.assert_close(seen[0], expected_images)
+                    logits = model(expected_images)
+                    expected_loss = weight * F.cross_entropy(logits, labels) + (1 - weight) * F.cross_entropy(logits, labels[permutation])
+                    torch.testing.assert_close(result.logits, logits)
+                    torch.testing.assert_close(result.loss, expected_loss)
+                    torch.testing.assert_close(result.classification_loss, expected_loss)
+                    self.assertEqual(result.auxiliary_loss.item(), 0)
+                    expected_gradients = torch.autograd.grad(expected_loss, (*model.parameters(), images))
+                    result.loss.backward()
+                    for parameter, expected_gradient in zip((*model.parameters(), images), expected_gradients):
+                        torch.testing.assert_close(parameter.grad, expected_gradient)
+                        self.assertTrue(torch.isfinite(parameter.grad).all())
+                    self.assertGreater(model[1].weight.grad.abs().sum().item(), 0)
+        torch.testing.assert_close(images, original_images)
+        torch.testing.assert_close(labels, original_labels)
+
+    def test_cutout_mixup_training_masks_before_mixing(self):
+        images = torch.arange(2 * 3 * 32 * 32, dtype=torch.float32).reshape(2, 3, 32, 32) / (2 * 3 * 32 * 32)
+        labels = torch.tensor([2, 7])
+        masked = images.clone()
+        fill = torch.tensor(CIFAR10_MEAN).view(3, 1, 1)
+        masked[0, :, :8, :8] = fill
+        masked[1, :, 20:28, 20:28] = fill
+        expected_images = 0.25 * masked + 0.75 * masked.flip(0)
+        model = nn.Sequential(nn.Flatten(), nn.Linear(3 * 32 * 32, 10))
+        seen = []
+        handle = model.register_forward_pre_hook(lambda _module, inputs: seen.append(inputs[0].detach()))
+        config = TrainConfig(method="cutout_mixup", cutout_length=8, mixup_alpha=0.2, batch_size=2)
+        runtime = Runtime("cpu", 42)
+        loader = DataLoader(TensorDataset(images, labels), batch_size=2)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        try:
+            with patch("ece661.objectives.torch.randint", return_value=torch.tensor([4, 24]).view(2, 1, 1)):
+                with patch("ece661.objectives.np.random.beta", return_value=0.25):
+                    with patch("ece661.objectives.torch.randperm", return_value=torch.tensor([1, 0])):
+                        metrics = train_epoch(model, loader, optimizer, config, runtime)
+        finally:
+            handle.remove()
+        self.assertEqual(len(seen), 1)
+        torch.testing.assert_close(seen[0], expected_images)
+        self.assertEqual(metrics["samples"], 2)
+        self.assertEqual(metrics["auxiliary_loss"], 0)
 
     def test_rotation_uses_unrotated_classification_plus_mean_of_all_views(self):
         class ToySharedModel(nn.Module):
@@ -97,7 +203,9 @@ class EvaluationTests(unittest.TestCase):
         images[:, 0, 0, 0] = torch.linspace(-1, 1, 11)
         labels = torch.arange(11) % 10
         loader = DataLoader(TensorDataset(images, labels), batch_size=8)
-        metrics = evaluate(model, loader, Runtime("cpu", 42), batch_size=8)
+        with patch("ece661.objectives.np.random.beta", side_effect=AssertionError("Validation must not use Mixup")):
+            with patch("ece661.train.cutout", side_effect=AssertionError("Validation must not use Cutout")):
+                metrics = evaluate(model, loader, Runtime("cpu", 42), batch_size=8)
         logits = model(images)
         self.assertEqual(metrics["samples"], 11)
         self.assertAlmostEqual(metrics["loss"], F.cross_entropy(logits, labels).item(), places=6)
@@ -119,10 +227,15 @@ class RecoveryTests(unittest.TestCase):
         else:
             self.assertEqual(expected, actual)
 
-    def test_epoch_resume_matches_continuous_cutout_training_exactly(self):
+    def test_epoch_resume_matches_continuous_regularized_training_exactly(self):
+        for method, length, alpha in (("cutout", 8, 0.0), ("mixup", 0, 0.2), ("cutout_mixup", 8, 1.0)):
+            with self.subTest(method=method):
+                self.check_epoch_resume(method, length, alpha)
+
+    def check_epoch_resume(self, method, length, alpha):
         with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
             config = TrainConfig(
-                name="continuous", method="cutout", cutout_length=8,
+                name="continuous", method=method, cutout_length=length, mixup_alpha=alpha,
                 output_root=directory, epochs=2, batch_size=8, cpu_threads=1,
                 synthetic=True, synthetic_train_size=16, synthetic_val_size=11,
                 milestones=(2,),
