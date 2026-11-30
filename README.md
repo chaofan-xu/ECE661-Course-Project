@@ -42,6 +42,10 @@ python -m ece661.train --config configs/baseline.json --backend torchtpu \
 
 Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供上述三个共享路径和后端。正式命令不含 pilot 的 batch 限制，训练 160 epochs。先按默认 **$150 TPU 上限、20% 评估与恢复预留**核对实际余额和 pilot 成本，再开展完整实验。
 
+## 在 Google Colab TPU 上运行
+
+本地分支提供 [Colab v5e-1 Mixup 指南](docs/COLAB_SETUP.md)，使用 XLA 后端和显式 Drive 挂载点。指南包含环境校验、3-epoch 测速、两组正式训练与断点恢复命令。
+
 ## 共享协议与保存内容
 
 - CIFAR 风格 ResNet-20：3×3 stem，16/32/64 三阶段，每阶段 3 个残差块，Option-A shortcut，10 类分类头。输入为 `[0,1]` float32 像素，归一化在模型内部，方便后续像素空间 FGSM。

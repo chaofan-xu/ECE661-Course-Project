@@ -20,7 +20,7 @@ from ece661.data import SyntheticCIFAR10, load_or_create_split
 from ece661.models import CIFAR10_MEAN
 from ece661.objectives import cutout, mixup_objective, rotation_objective
 from ece661.runtime import Runtime
-from ece661.train import evaluate, run, train_epoch
+from ece661.train import evaluate, require_shared_paths, run, train_epoch
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -79,6 +79,24 @@ class ConfigurationTests(unittest.TestCase):
                     selected = replace(combination, cutout_length=length, mixup_alpha=alpha).validate()
                     self.assertEqual((selected.seed, selected.split_seed, selected.epochs, selected.batch_size), (42, 661, 160, 128))
                     self.assertFalse(selected.is_pilot)
+
+
+class TPUStorageTests(unittest.TestCase):
+    def test_alternate_tpu_mount_must_be_mounted_and_contain_all_run_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            mount = Path(directory).resolve() / "drive"
+            mount.mkdir()
+            project = mount / "MyDrive" / "ece661-colab"
+            config = TrainConfig(backend="xla", output_root=str(project / "runs"),
+                                 data_root=str(project / "data"), split_path=str(project / "splits" / "split.npz"))
+            with self.assertRaisesRegex(RuntimeError, "Mount persistent TPU storage"):
+                require_shared_paths(config, mount)
+            with patch("ece661.train.os.path.ismount", side_effect=lambda path: path == mount):
+                require_shared_paths(config, mount)
+                for key in ("output_root", "data_root", "split_path"):
+                    with self.subTest(key=key), self.assertRaisesRegex(ValueError, f"TPU {key} must be inside"):
+                        outside = mount / ".." / "local"
+                        require_shared_paths(replace(config, **{key: str(outside)}), mount)
 
 
 class ObjectiveTests(unittest.TestCase):
@@ -228,8 +246,9 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(expected, actual)
 
     def test_epoch_resume_matches_continuous_regularized_training_exactly(self):
-        for method, length, alpha in (("cutout", 8, 0.0), ("mixup", 0, 0.2), ("cutout_mixup", 8, 1.0)):
-            with self.subTest(method=method):
+        for method, length, alpha in (("cutout", 8, 0.0), ("mixup", 0, 0.2),
+                                      ("mixup", 0, 1.0), ("cutout_mixup", 8, 1.0)):
+            with self.subTest(method=method, alpha=alpha):
                 self.check_epoch_resume(method, length, alpha)
 
     def check_epoch_resume(self, method, length, alpha):

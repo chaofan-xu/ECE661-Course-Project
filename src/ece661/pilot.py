@@ -11,7 +11,7 @@ from .config import TrainConfig
 from .models import ResNet20
 from .objectives import classification_objective, rotation_objective
 from .runtime import Runtime, environment_info
-from .train import write_json, utc_now
+from .train import DEFAULT_TPU_MOUNT, require_tpu_mount, utc_now, write_json
 
 
 def compare(backend, batch_size=8, steps=3, seed=42):
@@ -88,12 +88,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", choices=["cpu", "torchtpu", "xla"], default="cpu")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--tpu-mount", default=DEFAULT_TPU_MOUNT,
+                        help="Mounted persistent storage for TPU output (default: %(default)s)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--steps", type=int, default=3)
     args = parser.parse_args()
     output = Path(args.output)
-    if args.backend != "cpu" and (not Path("/mnt/group").is_mount() or not output.resolve().is_relative_to(Path("/mnt/group").resolve())):
-        parser.error("TPU pilot output must be under mounted /mnt/group")
+    if args.backend != "cpu":
+        try:
+            require_tpu_mount(args.tpu_mount, output=output)
+        except (RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
     if output.exists():
         parser.error("Output already exists; choose a new pilot output path")
     output.parent.mkdir(parents=True, exist_ok=True)

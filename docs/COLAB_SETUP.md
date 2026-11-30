@@ -1,0 +1,147 @@
+# 在 Google Colab v5e-1 上运行 Mixup
+
+本地分支 `codex/colab-v5e` 复用现有 `xla` 后端和两份 Mixup 配置。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。两组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
+
+已通过本机 CPU 测试，包括两组 Mixup 的 epoch 边界恢复以及挂载路径校验。Colab 真机的算子、断点恢复和速度以 pilot 实测为准。
+
+## 1. 打包与挂载 Drive
+
+在本机仓库根目录用 PowerShell 从本地分支导出源码。
+
+```powershell
+New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+git archive --format=zip --output=artifacts/ece661-colab-v5e.zip codex/colab-v5e `
+  src configs pyproject.toml requirements-cpu.txt requirements-tpu.txt requirements-xla.txt docs/COLAB_SETUP.md
+```
+
+将 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
+
+在 Colab 的「运行时 → 更改运行时类型」中选择 **v5e-1 TPU** 和 **2026.07 运行时版本**。这版 TPU 镜像的公开软件清单包含 Python 3.12、CPU wheel 的 PyTorch 2.9、torchvision 0.24、PyTorch/XLA 2.9 和 libtpu 0.0.21，与仓库的 XLA 候选后端匹配。使用预装配对的依赖即可。[运行时版本说明](https://research.google.com/colaboratory/runtime-version-faq.html) · [该 TPU 镜像的包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt)
+
+在 notebook 的代码单元运行以下命令。
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+from google.colab import drive
+
+drive.mount("/content/drive")
+project = Path("/content/drive/MyDrive/ECE661-Colab")
+with ZipFile(project / "ece661-colab-v5e.zip") as bundle:
+    print("Source commit", bundle.comment.decode("ascii"))
+    bundle.extractall("/content/ece661-project")
+
+%cd /content/ece661-project
+```
+
+## 2. 检查依赖与 TPU
+
+运行以下代码单元。版本不符时先检查是否选到了对应的 TPU 运行时镜像。
+
+```python
+import sys
+from importlib.metadata import version
+
+assert sys.version_info[:2] == (3, 12), sys.version
+expected = {
+    "torch": "2.9.0+cpu",
+    "torchvision": "0.24.0+cpu",
+    "torch-xla": "2.9.0",
+    "libtpu": "0.0.21",
+}
+actual = {name: version(name) for name in expected}
+print(actual)
+assert actual == expected, "Select the 2026.07 TPU runtime and recheck the versions"
+%pip install --no-deps --no-build-isolation -e .
+```
+
+用一个独立进程验证 TPU，记录版本、设备、前向和输入梯度对照，以及设备随机状态能否恢复。通过时报告打印 `Pilot passed=True`，设备为 `xla:0`。`Runtime` 同时要求恰好一个 TPU 设备。
+
+```bash
+%%bash
+set -euo pipefail
+cd /content/ece661-project
+export PJRT_DEVICE=TPU
+ROOT=/content/drive/MyDrive/ECE661-Colab
+mountpoint -q /content/drive
+TAG=$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p "$ROOT/environments"
+python -m pip freeze > "$ROOT/environments/requirements_$TAG.txt"
+python -u -m ece661.pilot --backend xla --tpu-mount /content/drive \
+  --output "$ROOT/pilots/compatibility_$TAG.json"
+```
+
+## 3. 跑三个完整 epoch 测速
+
+先用 α=0.2。每轮应记录 `train.samples=44928` 和 `validation.samples=5000`。第一次会下载并校验 CIFAR-10，后续复用 Drive 中的数据。需要为同一 α 重跑测速时，改用一个新的 `RUN`。
+
+```bash
+%%bash
+set -euo pipefail
+cd /content/ece661-project
+export PJRT_DEVICE=TPU
+ROOT=/content/drive/MyDrive/ECE661-Colab
+ALPHA=02  # Use 10 to time alpha=1.0.
+RUN="mixup_alpha${ALPHA}_colab_timing_s42"
+
+python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
+  --backend xla --tpu-mount /content/drive \
+  --data-root "$ROOT/data" --split-path "$ROOT/splits/cifar10_s661.npz" \
+  --output-root "$ROOT/runs" --name "$RUN" --epochs 3 --download
+
+python - "$ROOT/runs/$RUN" <<'PY'
+import json
+import statistics
+import sys
+from pathlib import Path
+
+run = Path(sys.argv[1])
+rows = [json.loads(line) for line in (run / "metrics.jsonl").read_text().splitlines()]
+meta = json.loads((run / "metadata.json").read_text())
+assert meta["status"] == "completed" and meta["pilot"]
+assert [row["epoch"] for row in rows] == [1, 2, 3]
+assert all(row["train"]["samples"] == 44928 and row["validation"]["samples"] == 5000
+           for row in rows)
+seconds = [row["train"]["seconds"] + row["validation"]["seconds"] for row in rows]
+stable = statistics.mean(seconds[1:])
+print(f"Epoch 1 train + validation: {seconds[0]:.1f} s")
+print(f"First training step: {rows[0]['train']['first_step_seconds']:.2f} s")
+print(f"Epochs 2–3 mean train + validation: {stable:.1f} s/epoch")
+print(f"Pilot wall time including startup and saving: {meta['session_seconds']:.1f} s")
+print(f"Estimated train + validation time per 160 epochs: {160 * stable / 3600:.2f} h")
+print(f"Estimated train + validation time for both runs: {320 * stable / 3600:.2f} h")
+PY
+```
+
+预留首次编译、保存和会话切换的时间。要实测重启后续训，可以用独立运行名先跑 `--epochs 1 --max-train-batches 5 --max-val-batches 2`，再以相同路径和相同 batch 限制运行 `--epochs 2 --resume`，查看 `attempts.jsonl` 的第二次启动是否从 epoch 2 开始。
+
+## 4. 正式训练与恢复
+
+下方单元先用 `ALPHA=02` 跑 α=0.2，随后用 `ALPHA=10` 跑 α=1.0。每次正式运行从一开始就设为 160 epochs，使用各自的正式运行名，在同一设备上顺序执行。测速目录标有 `pilot=true`，正式训练应新建运行目录。
+
+```bash
+%%bash
+set -euo pipefail
+cd /content/ece661-project
+export PJRT_DEVICE=TPU
+ROOT=/content/drive/MyDrive/ECE661-Colab
+ALPHA=02  # 02 = alpha 0.2; 10 = alpha 1.0
+RUN="mixup_alpha${ALPHA}_colab_s42"
+RESUME=()  # Use RESUME=(--resume) to continue this run.
+
+python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
+  --backend xla --tpu-mount /content/drive \
+  --data-root "$ROOT/data" --split-path "$ROOT/splits/cifar10_s661.npz" \
+  --output-root "$ROOT/runs" --name "$RUN" --epochs 160 --download "${RESUME[@]}"
+```
+
+以下文件会直接保存到 Drive 的 `ECE661-Colab/runs/运行名/`。
+
+- `metrics.jsonl` 记录每个 epoch 的训练与验证指标及耗时。
+- `metadata.json`、`config.json`、`attempts.jsonl` 记录环境、配置、状态和恢复次数。
+- `last.pt` 是最近一个完整 epoch 的检查点，包含模型、优化器和随机状态。`best.pt` 对应最高验证准确率。
+- `split.npz`、`code/` 分别保存实际划分和源码快照。
+
+会话被回收后，重新选择同一 TPU 和运行时版本，挂载 Drive、解压同一份 ZIP 并安装项目。将正式训练单元的 `ALPHA` 设回对应实验，改为 `RESUME=(--resume)` 并执行。程序将校验配置、源码、划分及包版本，从 `last.pt` 的下一轮开始。首次保存前中断时，使用新运行名重启。若程序提示 `.running.lock` 仍在，确认旧进程已经退出后，才移除该运行目录中的锁文件。一个运行目录只由一个会话写入。
+
+两组均完成 160 epochs 后按 `best_val_accuracy` 选 α，官方测试集留到选优之后。报告中记录实际为 Colab v5e-1/PyTorch-XLA；如果跟其他后端或 TPU 型号的结果比较，注明平台差异和所用环境。[Colab 会话限制](https://research.google.com/colaboratory/faq.html#resource-limits)

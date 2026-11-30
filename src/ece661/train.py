@@ -24,6 +24,9 @@ from .objectives import OBJECTIVES, cutout
 from .runtime import Runtime, environment_info
 
 
+DEFAULT_TPU_MOUNT = "/mnt/group"
+
+
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -133,15 +136,20 @@ def train_epoch(model, loader, optimizer, config, runtime):
     }
 
 
-def require_shared_paths(config):
-    if config.backend == "cpu":
-        return
-    group = Path("/mnt/group")
-    if not group.is_dir() or not os.path.ismount(group):
-        raise RuntimeError("Mount the course persistent /mnt/group before a TPU run")
-    for key in ("output_root", "data_root", "split_path"):
-        if not Path(getattr(config, key)).resolve().is_relative_to(group.resolve()):
-            raise ValueError(f"TPU {key} must be inside /mnt/group")
+def require_tpu_mount(tpu_mount, **paths):
+    """Require real mounted storage so a TPU run can survive VM teardown."""
+    mount = Path(tpu_mount).resolve()
+    if not mount.is_dir() or not os.path.ismount(mount):
+        raise RuntimeError(f"Mount persistent TPU storage at {mount} before a TPU run")
+    for key, path in paths.items():
+        if not Path(path).resolve().is_relative_to(mount):
+            raise ValueError(f"TPU {key} must be inside {mount}")
+
+
+def require_shared_paths(config, tpu_mount=DEFAULT_TPU_MOUNT):
+    if config.backend != "cpu":
+        require_tpu_mount(tpu_mount, output_root=config.output_root,
+                          data_root=config.data_root, split_path=config.split_path)
 
 
 def source_manifest(destination=None):
@@ -169,11 +177,11 @@ def git_revision():
         return None
 
 
-def run(config, resume=False):
+def run(config, resume=False, *, tpu_mount=DEFAULT_TPU_MOUNT):
     config.validate()
     if config.method not in OBJECTIVES:
         raise ValueError(f"Unregistered method: {config.method}. Register its objective before run().")
-    require_shared_paths(config)
+    require_shared_paths(config, tpu_mount)
     run_dir = Path(config.output_root) / config.name
     if resume:
         if not (run_dir / "last.pt").is_file():
@@ -307,6 +315,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--backend", choices=["cpu", "torchtpu", "xla"])
+    parser.add_argument("--tpu-mount", default=DEFAULT_TPU_MOUNT,
+                        help="Mounted persistent storage for TPU paths (default: %(default)s)")
     for flag in ("name", "data-root", "split-path", "output-root"):
         parser.add_argument("--" + flag)
     for flag in ("epochs", "max-train-batches", "max-val-batches", "num-workers"):
@@ -315,8 +325,9 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = vars(parser.parse_args())
     resume = args.pop("resume")
+    tpu_mount = args.pop("tpu_mount")
     config = TrainConfig.from_file(args.pop("config")).override(**args)
-    print(f"Run saved to: {run(config, resume=resume)}")
+    print(f"Run saved to: {run(config, resume=resume, tpu_mount=tpu_mount)}")
 
 
 if __name__ == "__main__":
