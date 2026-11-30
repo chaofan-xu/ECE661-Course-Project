@@ -17,15 +17,37 @@ CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
 CIFAR10_STD = (0.2470, 0.2435, 0.2616)
 
 
+class _BatchNorm2d(nn.BatchNorm2d):
+    """Keep eval-mode gradients available on the PyTorch/XLA backend."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        if (x.device.type == "xla" and not self.training and torch.is_grad_enabled()
+                and self.running_mean is not None and self.running_var is not None):
+            return self._eval_with_running_stats(x)
+        return super().forward(x)
+
+    def _eval_with_running_stats(self, x: Tensor) -> Tensor:
+        # PyTorch/XLA 2.9 forwards empty saved statistics to eval-mode BN backward.
+        self._check_input_dim(x)
+        shape = (1, -1, 1, 1)
+        inv_std = (self.running_var + self.eps).rsqrt()
+        out = (x - self.running_mean.view(shape)) * inv_std.view(shape)
+        if self.weight is not None:
+            out = out * self.weight.view(shape)
+        if self.bias is not None:
+            out = out + self.bias.view(shape)
+        return out
+
+
 class BasicBlock(nn.Module):
     """Two 3x3 convolutions, with the original CIFAR option-A shortcut."""
 
     def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
         super().__init__()
         self.conv1 = nn.Conv2d(in_channels, out_channels, 3, stride, 1, bias=False)
-        self.bn1 = nn.BatchNorm2d(out_channels)
+        self.bn1 = _BatchNorm2d(out_channels)
         self.conv2 = nn.Conv2d(out_channels, out_channels, 3, 1, 1, bias=False)
-        self.bn2 = nn.BatchNorm2d(out_channels)
+        self.bn2 = _BatchNorm2d(out_channels)
         self.stride = stride
         self.channel_pad = out_channels - in_channels
 
@@ -55,7 +77,7 @@ class ResNet20(nn.Module):
         self.register_buffer("mean", torch.tensor(CIFAR10_MEAN).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor(CIFAR10_STD).view(1, 3, 1, 1))
         self.conv1 = nn.Conv2d(3, 16, 3, 1, 1, bias=False)
-        self.bn1 = nn.BatchNorm2d(16)
+        self.bn1 = _BatchNorm2d(16)
         self.stage1 = self._stage(16, 16, stride=1)
         self.stage2 = self._stage(16, 32, stride=2)
         self.stage3 = self._stage(32, 64, stride=2)

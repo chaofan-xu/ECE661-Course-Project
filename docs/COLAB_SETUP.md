@@ -2,7 +2,7 @@
 
 本地分支 `codex/colab-v5e` 复用现有 `xla` 后端和两份 Mixup 配置。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。两组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
 
-已通过本机 CPU 测试，包括两组 Mixup 的 epoch 边界恢复以及挂载路径校验。Colab 真机的算子、断点恢复和速度以 pilot 实测为准。
+已通过本机 CPU 测试。在 PyTorch/XLA 2.9 的 CPU 编译后端复现了原生 BatchNorm 的评估梯度错误。修复后，基线与旋转的完整兼容性 pilot、两组 Mixup 的合成数据短训和 epoch 边界续训均通过。Colab v5e-1 的兼容性和速度以真机 pilot 实测为准。
 
 ## 1. 打包与挂载 Drive
 
@@ -10,11 +10,11 @@
 
 ```powershell
 New-Item -ItemType Directory -Path artifacts -Force | Out-Null
-git archive --format=zip --output=artifacts/ece661-colab-v5e.zip codex/colab-v5e `
+git archive --format=zip --output=artifacts/ece661-colab-v5e-bnfix.zip codex/colab-v5e `
   src configs pyproject.toml requirements-cpu.txt requirements-tpu.txt requirements-xla.txt docs/COLAB_SETUP.md
 ```
 
-将 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
+将修复版 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e-bnfix.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
 
 在 Colab 的「运行时 → 更改运行时类型」中选择 **v5e-1 TPU** 和 **2026.07 运行时版本**。这版 TPU 镜像的公开软件清单包含 Python 3.12、CPU wheel 的 PyTorch 2.9、torchvision 0.24、PyTorch/XLA 2.9 和 libtpu 0.0.21，与仓库的 XLA 候选后端匹配。使用预装配对的依赖即可。[运行时版本说明](https://research.google.com/colaboratory/runtime-version-faq.html) · [该 TPU 镜像的包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt)
 
@@ -27,7 +27,7 @@ from google.colab import drive
 
 drive.mount("/content/drive")
 project = Path("/content/drive/MyDrive/ECE661-Colab")
-with ZipFile(project / "ece661-colab-v5e.zip") as bundle:
+with ZipFile(project / "ece661-colab-v5e-bnfix.zip") as bundle:
     print("Source commit", bundle.comment.decode("ascii"))
     bundle.extractall("/content/ece661-project")
 
@@ -56,6 +56,8 @@ assert actual == expected, "Select the 2026.07 TPU runtime and recheck the versi
 ```
 
 用一个独立进程验证 TPU，记录版本、设备、前向和输入梯度对照，以及设备随机状态能否恢复。通过时报告打印 `Pilot passed=True`，设备为 `xla:0`。`Runtime` 同时要求恰好一个 TPU 设备。
+
+如果 pilot 的反向传播报出 `The size of mean should be compatible with feature count`，请确认已经解压修复版 ZIP。PyTorch/XLA 2.9 在评估模式的 BatchNorm 反向传播中会收到空统计量。修复版在 XLA 上需要评估梯度时，用保存的运行均值和方差进行等价计算，保留输入梯度检查及原有训练行为。[PyTorch/XLA 2.9 实现](https://github.com/pytorch/xla/blob/v2.9.0/torch_xla/csrc/tensor_methods.cpp#L2367-L2440)
 
 ```bash
 %%bash

@@ -39,6 +39,26 @@ class ModelTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "rotation_head=True"):
             model.rotation_logits(pixels)
 
+    def test_xla_eval_batchnorm_matches_native_eval_and_gradients(self):
+        torch.manual_seed(19)
+        native = nn.BatchNorm2d(64).eval()
+        with torch.no_grad():
+            native.running_mean.copy_(torch.randn(64))
+            native.running_var.copy_(torch.rand(64) + 0.25)
+            native.weight.copy_(torch.randn(64))
+            native.bias.copy_(torch.randn(64))
+
+        batch_norm = ResNet20().stage3[-1].bn2.eval()
+        batch_norm.load_state_dict(native.state_dict(), strict=True)
+        inputs = torch.randn(2, 64, 5, 7, requires_grad=True)
+        grad_output = torch.randn_like(inputs)
+        expected = native(inputs)
+        actual = batch_norm._eval_with_running_stats(inputs)
+        torch.testing.assert_close(actual, expected)
+        expected_grads = torch.autograd.grad(expected, (inputs, native.weight, native.bias), grad_output)
+        actual_grads = torch.autograd.grad(actual, (inputs, batch_norm.weight, batch_norm.bias), grad_output)
+        torch.testing.assert_close(actual_grads, expected_grads)
+
 
 class SplitTests(unittest.TestCase):
     def setUp(self):
