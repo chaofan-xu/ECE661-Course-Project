@@ -10,11 +10,11 @@
 
 ```powershell
 New-Item -ItemType Directory -Path artifacts -Force | Out-Null
-git archive --format=zip --output=artifacts/ece661-colab-v5e-bnfix.zip codex/colab-v5e `
+git archive --format=zip --output=artifacts/ece661-colab-v5e-fp32fix.zip codex/colab-v5e `
   src configs pyproject.toml requirements-cpu.txt requirements-tpu.txt requirements-xla.txt docs/COLAB_SETUP.md
 ```
 
-将修复版 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e-bnfix.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
+将修复版 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e-fp32fix.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
 
 在 Colab 的「运行时 → 更改运行时类型」中选择 **v5e-1 TPU** 和 **2026.07 运行时版本**。这版 TPU 镜像的公开软件清单包含 Python 3.12、CPU wheel 的 PyTorch 2.9、torchvision 0.24、PyTorch/XLA 2.9 和 libtpu 0.0.21，与仓库的 XLA 候选后端匹配。使用预装配对的依赖即可。[运行时版本说明](https://research.google.com/colaboratory/runtime-version-faq.html) · [该 TPU 镜像的包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt)
 
@@ -27,7 +27,7 @@ from google.colab import drive
 
 drive.mount("/content/drive")
 project = Path("/content/drive/MyDrive/ECE661-Colab")
-with ZipFile(project / "ece661-colab-v5e-bnfix.zip") as bundle:
+with ZipFile(project / "ece661-colab-v5e-fp32fix.zip") as bundle:
     print("Source commit", bundle.comment.decode("ascii"))
     bundle.extractall("/content/ece661-project")
 
@@ -59,6 +59,8 @@ assert actual == expected, "Select the 2026.07 TPU runtime and recheck the versi
 
 如果 pilot 的反向传播报出 `The size of mean should be compatible with feature count`，请确认已经解压修复版 ZIP。PyTorch/XLA 2.9 在评估模式的 BatchNorm 反向传播中会收到空统计量。修复版在 XLA 上需要评估梯度时，用保存的运行均值和方差进行等价计算，保留输入梯度检查及原有训练行为。[PyTorch/XLA 2.9 实现](https://github.com/pytorch/xla/blob/v2.9.0/torch_xla/csrc/tensor_methods.cpp#L2367-L2440)
 
+旧版代码在 Colab v5e-1 上写出了 pilot 报告，基线和旋转的输入梯度相对误差分别为 17.48% 和 17.66%，均超过 2% 门槛。PyTorch/XLA 2.9 在 TPU 上默认可以将 FP32 卷积和矩阵乘法的输入转为 BF16 再相乘。共享 `Runtime` 为卷积前向和矩阵乘法启用 `highest`，兼容性报告和训练元数据会记录 `xla_mat_mul_precision`。卷积反向继续由 XLA 2.9 使用默认精度。在 CPU 上模拟卷积反向的 BF16 舍入时，两种方法的输入梯度误差均低于 1%。用新版在 v5e-1 上重新运行 pilot，按原定 2% 门槛核对真机结果。[PyTorch/XLA 2.9 精度教程](https://docs.pytorch.org/xla/release/r2.9/tutorials/precision_tutorial.html) · [卷积反向的精度设置](https://github.com/pytorch/xla/blob/v2.9.0/torch_xla/csrc/convolution_helper.cpp#L257-L267)
+
 ```bash
 %%bash
 set -euo pipefail
@@ -75,7 +77,7 @@ python -u -m ece661.pilot --backend xla --tpu-mount /content/drive \
 
 ## 3. 跑三个完整 epoch 测速
 
-先用 α=0.2。每轮应记录 `train.samples=44928` 和 `validation.samples=5000`。第一次会下载并校验 CIFAR-10，后续复用 Drive 中的数据。需要为同一 α 重跑测速时，改用一个新的 `RUN`。
+兼容性报告显示 `Pilot passed=True` 后，先用 α=0.2 测速。每轮应记录 `train.samples=44928` 和 `validation.samples=5000`。第一次会下载并校验 CIFAR-10，后续复用 Drive 中的数据。需要为同一 α 重跑测速时，改用一个新的 `RUN`。
 
 ```bash
 %%bash

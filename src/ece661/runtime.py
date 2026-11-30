@@ -14,6 +14,7 @@ class Runtime:
     def __init__(self, backend, seed):
         self.backend = backend
         self.xm = None
+        self.xla_mat_mul_precision = None
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
@@ -34,8 +35,13 @@ class Runtime:
             import torch_xla
             import torch_xla.core.xla_model as xm
             import torch_xla.runtime as xr
+            from torch_xla import backends
             if xr.device_type() != "TPU" or xr.global_runtime_device_count() != 1:
                 raise RuntimeError("XLA backend requires one TPU runtime device")
+            # TPU convolution and matmul can use BF16 even with FP32 tensors.
+            if backends.get_mat_mul_precision() != "highest":
+                backends.set_mat_mul_precision("highest")
+            self.xla_mat_mul_precision = backends.get_mat_mul_precision()
             self.xla = torch_xla
             self.xm = xm
             self.device = torch_xla.device()

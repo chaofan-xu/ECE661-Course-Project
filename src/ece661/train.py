@@ -247,6 +247,7 @@ def run(config, resume=False, *, tpu_mount=DEFAULT_TPU_MOUNT):
         metadata = {
             "status": "running", "started_utc": utc_now(), "resume": resume,
             "backend": config.backend, "device": str(runtime.device), "precision": "float32",
+            "xla_mat_mul_precision": runtime.xla_mat_mul_precision,
             "synthetic": config.synthetic, "pilot": config.is_pilot,
             "selection_eligible": not config.is_pilot,
             "train_size": len(training), "validation_size": len(validation),

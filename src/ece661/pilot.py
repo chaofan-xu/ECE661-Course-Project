@@ -25,7 +25,8 @@ def compare(backend, batch_size=8, steps=3, seed=42):
     report = {
         "time_utc": utc_now(), "backend": backend, "device": str(runtime.device),
         "environment": environment_info(), "synthetic": True, "official_test_used": False,
-        "precision": "float32", "batch_size": batch_size,
+        "precision": "float32", "xla_mat_mul_precision": runtime.xla_mat_mul_precision,
+        "batch_size": batch_size,
         "tolerances": {"logit_atol": 2e-4, "logit_rtol": 2e-3, "gradient_relative_l2": 0.02},
         "cases": {}, "passed": True,
     }
@@ -64,6 +65,7 @@ def compare(backend, batch_size=8, steps=3, seed=42):
         finite_losses = all(torch.isfinite(torch.tensor(losses)))
         case = {
             "passed": passed and finite_losses,
+            "logits_close": logits_close, "loss_close": loss_close,
             "max_logit_abs_error": float((output - reference.logits.detach()).abs().max()),
             "gradient_relative_l2_error": relative_l2,
             "gradient_norm": float(gradient.norm()),
