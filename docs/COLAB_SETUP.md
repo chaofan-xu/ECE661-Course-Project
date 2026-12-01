@@ -1,6 +1,6 @@
 # 在 Google Colab v5e-1 上运行 Mixup
 
-本地分支 `codex/colab-v5e` 复用现有 `xla` 后端和两份 Mixup 配置。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。两组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
+本地分支 `colab_run` 复用现有 `xla` 后端和两份 Mixup 配置。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。两组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
 
 已通过本机 CPU 测试。在 PyTorch/XLA 2.9 的 CPU 编译后端复现了原生 BatchNorm 的评估梯度错误。修复后，基线与旋转的完整兼容性 pilot、两组 Mixup 的合成数据短训和 epoch 边界续训均通过。Colab v5e-1 的兼容性和速度以真机 pilot 实测为准。
 
@@ -10,11 +10,12 @@
 
 ```powershell
 New-Item -ItemType Directory -Path artifacts -Force | Out-Null
-git archive --format=zip --output=artifacts/ece661-colab-v5e-fp32fix.zip codex/colab-v5e `
-  src configs pyproject.toml requirements-cpu.txt requirements-tpu.txt requirements-xla.txt docs/COLAB_SETUP.md
+git archive --format=zip --output=artifacts/ece661-colab-progress.zip colab_run `
+  src configs pyproject.toml requirements-cpu.txt requirements-tpu.txt requirements-xla.txt `
+  docs/COLAB_SETUP.md scripts/train_progress.py
 ```
 
-将修复版 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-v5e-fp32fix.zip`。同一正式运行的后续 Colab 会话使用同一份 ZIP。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
+将 ZIP 上传到 Google Drive 的 `My Drive/ECE661-Colab/ece661-colab-progress.zip`。同一正式运行的后续 Colab 会话使用与首次启动一致的训练源码。已有组内固定划分时，可在第一次训练前将 `cifar10_s661.npz` 放到同一 Drive 项目目录的 `splits/` 下。否则，首次运行会按种子 661 创建并保存划分。
 
 在 Colab 的「运行时 → 更改运行时类型」中选择 **v5e-1 TPU** 和 **2026.07 运行时版本**。这版 TPU 镜像的公开软件清单包含 Python 3.12、CPU wheel 的 PyTorch 2.9、torchvision 0.24、PyTorch/XLA 2.9 和 libtpu 0.0.21，与仓库的 XLA 候选后端匹配。使用预装配对的依赖即可。[运行时版本说明](https://research.google.com/colaboratory/runtime-version-faq.html) · [该 TPU 镜像的包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt)
 
@@ -27,7 +28,7 @@ from google.colab import drive
 
 drive.mount("/content/drive")
 project = Path("/content/drive/MyDrive/ECE661-Colab")
-with ZipFile(project / "ece661-colab-v5e-fp32fix.zip") as bundle:
+with ZipFile(project / "ece661-colab-progress.zip") as bundle:
     print("Source commit", bundle.comment.decode("ascii"))
     bundle.extractall("/content/ece661-project")
 
@@ -123,6 +124,8 @@ PY
 
 下方单元先用 `ALPHA=02` 跑 α=0.2，随后用 `ALPHA=10` 跑 α=1.0。每次正式运行从一开始就设为 160 epochs，使用各自的正式运行名，在同一设备上顺序执行。测速目录标有 `pilot=true`，正式训练应新建运行目录。
 
+进度脚本会在本次启动完成的第一轮、每满 10 轮和最后一轮显示进度条、训练损失、验证损失和验证准确率。用上一版 `ece661-colab-v5e-fp32fix.zip` 启动的运行，可以使用新版 ZIP 和 `--resume` 命令接着训练。
+
 ```bash
 %%bash
 set -euo pipefail
@@ -130,13 +133,15 @@ cd /content/ece661-project
 export PJRT_DEVICE=TPU
 ROOT=/content/drive/MyDrive/ECE661-Colab
 ALPHA=02  # 02 = alpha 0.2; 10 = alpha 1.0
+EPOCHS=160
 RUN="mixup_alpha${ALPHA}_colab_s42"
 RESUME=()  # Use RESUME=(--resume) to continue this run.
 
 python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
   --backend xla --tpu-mount /content/drive \
   --data-root "$ROOT/data" --split-path "$ROOT/splits/cifar10_s661.npz" \
-  --output-root "$ROOT/runs" --name "$RUN" --epochs 160 --download "${RESUME[@]}"
+  --output-root "$ROOT/runs" --name "$RUN" --epochs "$EPOCHS" --download "${RESUME[@]}" |
+  python -u scripts/train_progress.py --epochs "$EPOCHS"
 ```
 
 以下文件会直接保存到 Drive 的 `ECE661-Colab/runs/运行名/`。
