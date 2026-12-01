@@ -1,6 +1,6 @@
-# 在 Google Colab v5e-1 上运行 Mixup
+# 在 Google Colab v5e-1 上运行 CIFAR-10 实验
 
-本地分支 `colab_run` 复用现有 `xla` 后端和两份 Mixup 配置。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。两组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
+本地分支 `colab_run` 使用现有 `xla` 后端运行 Baseline、Cutout 和 Mixup。训练和兼容性 pilot 都接受 `--tpu-mount`。课程 VM 默认使用 `/mnt/group`，Colab 显式选择 Google Drive 的挂载点 `/content/drive`。各组正式训练使用 160 epochs、batch 128、float32、训练种子 42 和划分种子 661。
 
 已通过本机 CPU 测试。在 PyTorch/XLA 2.9 的 CPU 编译后端复现了原生 BatchNorm 的评估梯度错误。修复后，基线与旋转的完整兼容性 pilot、两组 Mixup 的合成数据短训和 epoch 边界续训均通过。Colab v5e-1 的兼容性和速度以真机 pilot 实测为准。
 
@@ -122,9 +122,41 @@ PY
 
 ## 4. 正式训练与恢复
 
-下方单元先用 `ALPHA=02` 跑 α=0.2，随后用 `ALPHA=10` 跑 α=1.0。每次正式运行从一开始就设为 160 epochs，使用各自的正式运行名，在同一设备上顺序执行。测速目录标有 `pilot=true`，正式训练应新建运行目录。
+各组正式训练从一开始就设为 160 epochs，使用各自的运行名，在同一 TPU 型号和运行时版本上顺序执行。新建正式运行时使用独立目录，测速目录带有 `pilot=true`。
 
 进度脚本会在本次启动完成的第一轮、每满 10 轮和最后一轮显示进度条、训练损失、验证损失和验证准确率。用上一版 `ece661-colab-v5e-fp32fix.zip` 启动的运行，可以使用新版 ZIP 和 `--resume` 命令接着训练。
+
+### Baseline 和 Cutout
+
+下面的单元依次训练 Baseline、Cutout 边长 8 和 Cutout 边长 16，复用 Drive 上的 CIFAR-10 数据及 `cifar10_s661.npz`。只启动部分实验时，在 `METHODS` 中保留相应配置名。
+
+```bash
+%%bash
+set -euo pipefail
+PROJECT=/content/ece661-project
+cd "$PROJECT"
+export PJRT_DEVICE=TPU
+ROOT=/content/drive/MyDrive/ECE661-Colab
+EPOCHS=160
+METHODS=(baseline cutout8 cutout16)
+RESUME=()
+
+for METHOD in "${METHODS[@]}"; do
+  RUN="${METHOD}_colab_s42"
+  printf '\nRun %s\n' "$RUN"
+  python -u -m ece661.train --config "$PROJECT/configs/${METHOD}.json" \
+    --backend xla --tpu-mount /content/drive \
+    --data-root "$ROOT/data" --split-path "$ROOT/splits/cifar10_s661.npz" \
+    --output-root "$ROOT/runs" --name "$RUN" --epochs "$EPOCHS" --download "${RESUME[@]}" |
+    python -u "$PROJECT/scripts/train_progress.py" --epochs "$EPOCHS"
+done
+```
+
+三个运行目录分别为 `baseline_colab_s42`、`cutout8_colab_s42` 和 `cutout16_colab_s42`。两个 Cutout 单项都完成后，比较各自 `metadata.json` 的 `best_val_accuracy`，将验证集选出的边长用于 Cutout + Mixup。
+
+### Mixup
+
+下面的单元先用 `ALPHA=02` 跑 α=0.2，随后用 `ALPHA=10` 跑 α=1.0。
 
 ```bash
 %%bash
@@ -144,6 +176,8 @@ python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
   python -u scripts/train_progress.py --epochs "$EPOCHS"
 ```
 
+### 保存结果与续训
+
 以下文件会直接保存到 Drive 的 `ECE661-Colab/runs/运行名/`。
 
 - `metrics.jsonl` 记录每个 epoch 的训练与验证指标及耗时。
@@ -151,6 +185,6 @@ python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
 - `last.pt` 是最近一个完整 epoch 的检查点，包含模型、优化器和随机状态。`best.pt` 对应最高验证准确率。
 - `split.npz`、`code/` 分别保存实际划分和源码快照。
 
-会话被回收后，重新选择同一 TPU 和运行时版本，挂载 Drive、解压同一份 ZIP 并安装项目。将正式训练单元的 `ALPHA` 设回对应实验，改为 `RESUME=(--resume)` 并执行。程序将校验配置、源码、划分及包版本，从 `last.pt` 的下一轮开始。首次保存前中断时，使用新运行名重启。若程序提示 `.running.lock` 仍在，确认旧进程已经退出后，才移除该运行目录中的锁文件。一个运行目录只由一个会话写入。
+会话被回收后，重新选择同一 TPU 和运行时版本，挂载 Drive、解压同一份 ZIP 并安装项目。有 `last.pt` 时，在 `METHODS` 中只保留需要恢复的一组，例如 `METHODS=(cutout8)`，或者将 Mixup 单元的 `ALPHA` 设回对应实验，再设 `RESUME=(--resume)`。程序将校验配置、源码、划分及包版本，从 `last.pt` 的下一轮开始。启动尚未训练的实验时使用 `RESUME=()`。首次保存前中断时，使用新运行名重启。若程序提示 `.running.lock` 仍在，确认旧进程已经退出后，才移除该运行目录中的锁文件。一个运行目录只由一个会话写入。
 
 两组均完成 160 epochs 后按 `best_val_accuracy` 选 α，官方测试集留到选优之后。报告中记录实际为 Colab v5e-1/PyTorch-XLA；如果跟其他后端或 TPU 型号的结果比较，注明平台差异和所用环境。[Colab 会话限制](https://research.google.com/colaboratory/faq.html#resource-limits)
