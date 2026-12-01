@@ -188,3 +188,38 @@ python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
 会话被回收后，重新选择同一 TPU 和运行时版本，挂载 Drive、解压同一份 ZIP 并安装项目。有 `last.pt` 时，在 `METHODS` 中只保留需要恢复的一组，例如 `METHODS=(cutout8)`，或者将 Mixup 单元的 `ALPHA` 设回对应实验，再设 `RESUME=(--resume)`。程序将校验配置、源码、划分及包版本，从 `last.pt` 的下一轮开始。启动尚未训练的实验时使用 `RESUME=()`。首次保存前中断时，使用新运行名重启。若程序提示 `.running.lock` 仍在，确认旧进程已经退出后，才移除该运行目录中的锁文件。一个运行目录只由一个会话写入。
 
 两组均完成 160 epochs 后按 `best_val_accuracy` 选 α，官方测试集留到选优之后。报告中记录实际为 Colab v5e-1/PyTorch-XLA；如果跟其他后端或 TPU 型号的结果比较，注明平台差异和所用环境。[Colab 会话限制](https://research.google.com/colaboratory/faq.html#resource-limits)
+
+## 5. 在验证集上评估五种损坏
+
+按第 1、2 节挂载 Drive、解压现有项目 ZIP 并安装项目，再将仓库中的 `scripts/evaluate_corruptions.py` 上传到 Drive 的 `My Drive/ECE661-Colab/evaluate_corruptions.py`。下方单元安装固定版本的 `imagecorruptions` 和无图形界面的 OpenCV，使用该 TPU 镜像预装的 NumPy、SciPy、Pillow 和 scikit-image。[Colab TPU 镜像包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt) · [imagecorruptions 1.1.2](https://pypi.org/project/imagecorruptions/1.1.2/)
+
+以下四个 `best.pt` 已按验证集确定。Rotation 和 Cutout + Rotation 完成后，将各自选定的 `best.pt` 路径添加到 `CHECKPOINTS`，或只在该数组中填写新增的两个路径。两次运行使用相同的 `OUT`、划分、种子和 Colab 环境，后加入的模型会复用同一批损坏图像。脚本核对检查点的划分哈希，并复用训练器的分类评估函数。
+
+```bash
+%%bash
+set -euo pipefail
+cd /content/ece661-project
+export PJRT_DEVICE=TPU
+ROOT=/content/drive/MyDrive/ECE661-Colab
+OUT="$ROOT/evaluations/corruption_validation_s661"
+CHECKPOINTS=(
+  "$ROOT/runs/baseline_colab_s42/best.pt"
+  "$ROOT/runs/cutout16_colab_s42/best.pt"
+  "$ROOT/runs/mixup_alpha10_colab_s42/best.pt"
+  "$ROOT/runs/cutout16_mixup_alpha10_colab_s42/best.pt"
+)
+
+python -m pip install --no-deps 'imagecorruptions==1.1.2' 'opencv-python-headless==4.12.0.88'
+python -u "$ROOT/evaluate_corruptions.py" \
+  --backend xla --tpu-mount /content/drive --batch-size 128 \
+  --data-root "$ROOT/data" --split-path "$ROOT/splits/cifar10_s661.npz" \
+  --output-dir "$OUT" --corruption-seed 661 --checkpoint "${CHECKPOINTS[@]}"
+```
+
+脚本只读取训练分区中固定的 5,000 张验证图像，在 CPU 上生成 Gaussian noise、shot noise、impulse noise、brightness 和 contrast，各使用第 1 至 5 档强度。结果中的准确率以 0–1 的比例保存，`official_test_used` 为 `false`。
+
+- `report.json` 保存每个模型的检查点哈希、所选轮次、训练配置、干净验证指标、25 个条件的准确率、正确数、样本数、损失与耗时，以及每次完成的评估会话记录。汇总包括 25 条件的非加权平均准确率、按损坏类型和强度分组的平均值，以及相对干净验证准确率的下降值。
+- `conditions.csv` 记录逐模型、逐条件的指标及损坏图像哈希，可直接用于绘图或汇总。
+- `images/` 保存 25 个条件的原始 `uint8` 图像数组，共约 366 MiB。报告记录每批图像的种子和哈希。输出目录还包含划分文件及评估脚本快照。
+
+评估中断后，使用相同参数重新运行单元。脚本复用已保存的损坏图像和已完成的结果。确认旧评估进程已经退出后，可以清理该输出目录中残留的 `.running.lock`。正式测试集评估在项目选模完成后按协议另行运行。
