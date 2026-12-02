@@ -1,0 +1,45 @@
+{
+  "dataset": "CIFAR-10",
+  "partition": "validation",
+  "seed": 42,
+  "split_seed": 661,
+  "training_images": 45000,
+  "training_images_per_epoch": 44928,
+  "validation_images": 5000,
+  "target_epochs": 160,
+  "official_test_used": false,
+  "total_epoch_records": 320,
+  "selected_rotation_weight": 0.5,
+  "selection_metric": "best_full_validation_accuracy",
+  "runs": [
+    {
+      "rotation_weight": 0.1,
+      "completed_epochs": 160,
+      "best_validation_accuracy": 0.9078,
+      "best_epoch": 119,
+      "last_validation_accuracy": 0.905,
+      "status": "completed"
+    },
+    {
+      "rotation_weight": 0.5,
+      "completed_epochs": 160,
+      "best_validation_accuracy": 0.9098,
+      "best_epoch": 89,
+      "last_validation_accuracy": 0.9078,
+      "status": "completed"
+    }
+  ],
+  "evidence": {
+    "type": "executed_notebook",
+    "path": "../../notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb",
+    "sha256": "3dafb1d1660447172947f3d6c09996395fa9ef1b9789cfebbe8abf458f43c895",
+    "values": "Transcribed from the saved output table; curve extracted from its PNG output.",
+    "final_drive_artifacts_independently_downloaded": false
+  },
+  "frozen_source_bundle_sha256": "dcb7c63ae20e5883531ad6a9bbaa343ef1edb11eea07cd496fa2455a7877c5b6",
+  "outstanding": [
+    "official_test_evaluation",
+    "formal_cutout_rotation",
+    "six_model_fgsm"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "smoke_cutout_rotation_cpu",
+  "method": "cutout_rotation",
+  "cutout_length": 8,
+  "rotation_weight": 0.1,
+  "epochs": 2,
+  "batch_size": 8,
+  "synthetic": true,
+  "synthetic_train_size": 16,
+  "synthetic_val_size": 11
+}

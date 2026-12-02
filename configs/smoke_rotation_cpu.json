@@ -1,0 +1,10 @@
+{
+  "name": "smoke_rotation_cpu",
+  "method": "rotation",
+  "rotation_weight": 0.1,
+  "epochs": 2,
+  "batch_size": 8,
+  "synthetic": true,
+  "synthetic_train_size": 16,
+  "synthetic_val_size": 11
+}

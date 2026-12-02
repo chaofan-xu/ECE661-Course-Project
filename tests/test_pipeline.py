@@ -251,10 +251,16 @@ class RecoveryTests(unittest.TestCase):
             with self.subTest(method=method, alpha=alpha):
                 self.check_epoch_resume(method, length, alpha)
 
-    def check_epoch_resume(self, method, length, alpha):
+    def test_rotation_epoch_resume_matches_continuous_training(self):
+        for method, length in (("rotation", 0), ("cutout_rotation", 8)):
+            with self.subTest(method=method):
+                self.check_epoch_resume(method, length, 0, rotation_weight=0.1)
+
+    def check_epoch_resume(self, method, length, alpha, rotation_weight=0.0):
         with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
             config = TrainConfig(
                 name="continuous", method=method, cutout_length=length, mixup_alpha=alpha,
+                rotation_weight=rotation_weight,
                 output_root=directory, epochs=2, batch_size=8, cpu_threads=1,
                 synthetic=True, synthetic_train_size=16, synthetic_val_size=11,
                 milestones=(2,),

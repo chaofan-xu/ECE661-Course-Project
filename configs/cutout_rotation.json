@@ -1,0 +1,6 @@
+{
+  "name": "cutout_rotation_s42",
+  "method": "cutout_rotation",
+  "cutout_length": 0,
+  "rotation_weight": 0.0
+}

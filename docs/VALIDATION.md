@@ -74,3 +74,58 @@ CPU 兼容性 pilot 的 baseline、rotation、输入梯度和随机状态 round-
 - 尚未进行任何 160-epoch 正式训练、Mixup、损坏评估、FGSM 或测试集比较。
 
 真实数据和 TPU 后续步骤见 [TPU 指南](TPU_SETUP.md)。硬件 pilot 通过后记录实际镜像、Python/依赖锁定版本、平台用量、CPU/TPU 误差和批处理细节，再冻结共享协议。
+
+## Kaixiang 更新（2026-12-01）
+
+在 Colab latest 上创建独立 Python 3.12.15 环境，使用仓库固定的 PyTorch 2.9.0+cpu /
+torchvision 0.24.0+cpu / PyTorch-XLA 2.9.0 / libtpu 0.0.21 / NumPy 2.3.3 /
+Pillow 11.3.0。`pip check` 通过；`python -m unittest discover -s tests -v`
+实际运行 **32 项测试，全部通过（10.897 秒）**。这批测试运行在 Colab 的 CPU 上，不能
+替代独立的 TPU 硬件 pilot。环境安装入口为 `scripts/setup_colab_xla.py`。
+
+新增覆盖包括 Rotation 和 Cutout + Rotation 的 epoch 恢复一致性、FGSM 自身白盒梯度、
+像素范围与 epsilon 约束、尾批 padding、epsilon=0 与 clean 结果一致、正式测试前拒绝
+pilot 检查点、验证分区读取、评估结果复用和基于完整验证记录的单项选参。
+
+Windows 本机已完成两种方法的合成数据 smoke 和真实 CIFAR-10 短训练（两轮，每轮
+五个训练 batch，完整 5,000 张验证图像）；重载最佳模型后复算一致。真实记录见
+`results/pilots/kaixiang_cpu_validation_s42.json`。128 张验证图像上的 FGSM 检查及
+PNG/SVG 绘图已完成。这些均为功能 pilot，没有运行官方测试分区。
+
+同一 Colab v5e-1 上，实际 XLA 设备 pilot 已通过，原始报告为
+`results/pilots/kaixiang_colab_xla_compatibility.json`（UTC 2026-12-02，对应
+America/New_York 2026-12-01）。baseline / rotation 的目标输入梯度相对误差分别
+为 0.755% / 0.971%；训练后分类 FGSM 输入梯度误差为 0.752% / 0.761%，均低于
+2% 门槛。前向输出与 loss 对照、像素扰动范围及设备随机状态 round-trip 均通过。
+`precision=float32`，`xla_mat_mul_precision=highest`。该合成图像检查不证明真实
+CIFAR-10 收敛；完整 epoch 速度需另看真实数据计时。
+
+## Rotation formal results (2026-12-02)
+
+The supplied executed notebook records both Rotation configurations as completed
+at 160 epochs. The report read 320 epoch records, validated the completed runs
+and selected checkpoints, and generated the summary and learning curves.
+
+| Weight | Best validation accuracy | Best epoch | Last validation accuracy |
+|---|---:|---:|---:|
+| 0.1 | 90.78% | 119 | 90.50% |
+| 0.5 | 90.98% | 89 | 90.78% |
+
+The weight-0.5 run resumed after epoch 37. Its final curves include epochs 1–160.
+The notebook's saved outputs contain no unresolved errors. An initial plotting
+failure caused by the inherited Colab inline backend was resolved by setting
+`MPLBACKEND=Agg` for the plotting subprocess; this was also reproduced and
+checked locally against archived real epoch records.
+
+Evidence is in `results/rotation/README.md` and the completed notebook. These
+results were checked from the supplied notebook; the final Drive checkpoints
+and full 320-row metrics file have not been independently downloaded to this
+checkout. All accuracies above are validation results for seed 42. Official test
+accuracy, the formal combination run, and six-model FGSM remain outstanding.
+
+Before the GitHub handoff, `python -m unittest discover -s tests -v` passed
+40 tests in 49.188 seconds on the local CPU environment. The eight notebook
+workflow checks cover fresh training, checkpoint resume, completed-run reuse,
+read-only results, log append behavior, stale-lock protection and retraining
+under a new run name. Training source/configuration/dependency hashes still
+match the archived source bundle. `git diff --check` passed.

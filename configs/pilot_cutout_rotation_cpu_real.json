@@ -1,0 +1,8 @@
+{
+  "name": "cutout_rotation_cpu_real_s42",
+  "method": "cutout_rotation",
+  "cutout_length": 8,
+  "rotation_weight": 0.1,
+  "epochs": 2,
+  "max_train_batches": 5
+}

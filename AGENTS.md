@@ -177,3 +177,20 @@
 - 已新增 `configs/mixup_alpha02.json`、`configs/mixup_alpha10.json`。`configs/cutout_mixup.json` 为待单项验证选优后填写的模板，当前两个参数为 0，配置校验会阻止启动；不得将本机功能检查使用的参数视为已选定参数。
 - Python 3.12.13 与固定 CPU 依赖下 19 项 unittest 通过，包括 Mixup 损失与梯度、组合顺序、验证无混合和两种新方法的 epoch 边界恢复一致性；两种方法的合成数据命令行 smoke 已通过。当前本机验证环境为被忽略的 `.venv-check/`，具体命令和范围见 `docs/VALIDATION.md`。
 - 本次未执行 Mixup 的真实 CIFAR-10 短训练、正式训练或 TPU 检查，也未使用官方测试分区。完整九配置实验、单项选优、损坏评估与 FGSM 仍待执行。
+
+## 13. Kaixiang 实现与本地验证更新（2026-12-01）
+
+- 基于远端 `colab_run` 的 `70d6075`，补充两档 Rotation 正式配置、待选参的组合模板、分类梯度 FGSM、完整运行证据检查、验证集选参和 PNG/SVG 绘图。复用原有 ResNet-20、四方向旋转目标和共享 trainer。
+- 两种方法已完成本机 synthetic smoke 和 epoch 边界恢复检查；真实 CIFAR-10 pilot 每种两轮、每轮五个训练 batch，验证完整 5,000 张。重新加载最佳检查点复算一致；Rotation 20.08%、组合 19.54% 仅是短训练功能结果。
+- 已完成 128 张验证图像上的两模型五档 FGSM 功能检查，epsilon=0 与独立 clean 结果一致。没有使用官方测试分区，没有把 pilot 作为正式实验或选参依据。原始摘要为 `results/pilots/kaixiang_cpu_validation_s42.json`。
+- 用户的 Colab latest 实测 Python 3.13 / torch 2.14，缺少 XLA。新增 `scripts/setup_colab_xla.py`，在独立 Python 3.12 环境中安装 `requirements-xla.txt`；实际安装和 `pip check` 已通过。真实 TPU 梯度、测速和正式训练状态以随后保存的报告为准。
+- 运行指引及当前限制见 `docs/KAIXIANG_RUNBOOK.md` 和 `notebooks/Kaixiang_Rotation_FGSM.ipynb`。团队文档提到的其余模型不在 Git 仓库中；最终选参/评估需要完整运行目录、共享划分及环境记录。不能仅凭文档路径宣称已获取模型或完成正式实验。
+- 后续实测：Colab 隔离环境 32 项逻辑测试全部通过；v5e-1 真机 compatibility pilot 通过，分类 FGSM 的 baseline / rotation 梯度误差为 0.752% / 0.761%，设备随机状态恢复通过。原始报告见 `results/pilots/kaixiang_colab_xla_compatibility.json`；这仍不代表 160-epoch 正式训练或最终测试已完成。
+
+## 14. Rotation 正式结果更新（2026-12-02）
+
+- 用户提供的已执行 notebook 显示两组 Rotation 均完成 160 轮，报告读取 320 条逐轮记录并成功生成曲线；保存版本无未处理错误输出。
+- 权重 0.1 的最佳验证准确率为 90.78%（epoch 119）；权重 0.5 为 90.98%（epoch 89）。仅依据验证集选择 0.5，官方测试集尚未评估。
+- 第二组从第 37 轮检查点恢复，最终图表读取完整历史。已完成 notebook 和摘要见 `notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb`、`results/rotation/`。最终模型和完整逐轮文件仍位于用户的新账号 Drive，尚未独立下载到本地核验。
+- 后续使用英文、无代码注释的 `notebooks/Kaixiang_Rotation_Experiments.ipynb`；详细训练输出写日志，结果单元格统一读取累计记录。绘图子进程显式使用 `MPLBACKEND=Agg`。
+- 不修改已冻结的训练源码、配置或依赖来绕过检查点恢复校验。Git 中保留小型源码归档及必要结果摘要；模型和数据继续使用 Drive。组合训练与正式 FGSM 仍需队友的完整运行目录。

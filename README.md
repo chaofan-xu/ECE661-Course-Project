@@ -113,7 +113,29 @@ Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供�
 
 另一 alpha 使用 `configs/mixup_alpha10.json` 和不同运行名。正式 TPU 实验仍须先通过硬件 pilot 并冻结协议，再将上文基线命令中的 `--config` 与 `--name` 替换为相应 Mixup 配置和运行名，保留共享路径及后端参数，不添加短训练限制。组合模板填好选定参数后使用同一个入口。
 
-若后续注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。正式损坏评估、FGSM、配置选优与完整九配置实验尚未执行。
+若后续注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。两档 Rotation 已完成正式训练和验证选参，结果见下节；完整九配置实验和最终测试评估尚未完成。
+
+## C / Kaixiang 的 Rotation 与 FGSM
+
+运行指南见 [KAIXIANG_RUNBOOK](docs/KAIXIANG_RUNBOOK.md)，Colab 入口为
+[Rotation experiments](notebooks/Kaixiang_Rotation_Experiments.ipynb)，支持从头训练、断点续训和只读结果。
+新增两档正式旋转配置、待验证选参的组合模板、CPU 短训练配置、验证集选参工具、分类梯度检查和 FGSM 的 validation/test 评估入口。
+使用 `python -m ece661.fgsm --help` 查看参数；最终测试评估要求完整正式训练记录，
+本地 pilot 需显式使用 `--allow-pilot`，且不能用于官方测试集。
+
+图表入口为 `python -m ece661.plots`，可选依赖见 `requirements-plots.txt`。
+2026-12-02：两组 Rotation 在 Colab v5e-1 上均完成 160 epochs。
+
+| Rotation weight | Best validation accuracy | Best epoch |
+|---|---:|---:|
+| 0.1 | 90.78% | 119 |
+| 0.5 | **90.98%** | 89 |
+
+按验证集选择权重 **0.5**。这是一组固定种子的验证结果，尚未评估官方测试集。
+结果说明、曲线及来源见 [Rotation results](results/rotation/README.md)，
+带输出的运行记录见 [completed notebook](notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb)。
+模型、完整逐轮日志及划分文件保存在 Drive；Git 中仅保存代码、必要摘要和源码归档。
+Cutout + Rotation 需要队友两档 Cutout 的完整结果来选参；最终 FGSM 需要六个模型的完整运行目录。
 
 ## 来源与当前范围
 

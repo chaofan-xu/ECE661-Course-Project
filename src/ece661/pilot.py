@@ -7,6 +7,7 @@ import time
 import torch
 from torch.nn import functional as F
 
+from .attacks import classification_input_gradient, perturb
 from .config import TrainConfig
 from .models import ResNet20
 from .objectives import classification_objective, rotation_objective
@@ -75,6 +76,27 @@ def compare(backend, batch_size=8, steps=3, seed=42):
         }
         report["cases"][method] = case
         report["passed"] = report["passed"] and case["passed"]
+        # FGSM attacks classification CE even when a rotation head exists.
+        # Use identical, non-default running statistics to exercise eval BN.
+        model.eval()
+        cpu_model.load_state_dict({key: value.detach().cpu() for key, value in model.state_dict().items()})
+        cpu_model.eval()
+        reference_attack_gradient = classification_input_gradient(cpu_model, images, labels)
+        attack_gradient = classification_input_gradient(model, images.to(runtime.device), labels.to(runtime.device))
+        adversarial = perturb(images.to(runtime.device), attack_gradient, 8 / 255)
+        runtime.sync()
+        actual = attack_gradient.cpu()
+        relative = float((actual - reference_attack_gradient).norm() / reference_attack_gradient.norm().clamp_min(1e-12))
+        adversarial_cpu = adversarial.cpu()
+        bound = float((adversarial_cpu - images).abs().max())
+        attack_passed = bool(torch.isfinite(actual).all() and actual.norm() > 0
+                             and relative <= 0.02 and bound <= 8 / 255 + 1e-6
+                             and adversarial_cpu.min() >= 0 and adversarial_cpu.max() <= 1)
+        case["fgsm_classification_gradient"] = {
+            "passed": attack_passed, "gradient_relative_l2_error": relative,
+            "max_observed_linf": bound, "epsilon": 8 / 255,
+        }
+        report["passed"] = report["passed"] and attack_passed
     # Explicit RNG round trip: required for epoch-boundary checkpoint resume.
     state = runtime.rng_state()
     before = torch.rand((8,), device=runtime.device).cpu()
