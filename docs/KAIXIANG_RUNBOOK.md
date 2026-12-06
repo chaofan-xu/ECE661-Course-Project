@@ -4,6 +4,25 @@ Based on `colab_run` commit `70d6075`. Local implementation is on
 `kaixiang/rotation-fgsm`. Formal results must come from completed experiments;
 CPU pilots and synthetic checks are not final accuracy or robustness results.
 
+## Completed results (2026-12-05)
+
+Both Rotation settings and Cutout + Rotation completed 160 epochs. The selected
+Rotation and combination checkpoints have been downloaded and independently
+verified, together with seven teammate checkpoints. All nine reproduced their
+saved validation accuracies on all 5,000 validation images.
+
+The six-model, full-test FGSM evaluation is complete on CPU/PyTorch 2.11;
+training used TPU/PyTorch-XLA 2.9. Use the [FGSM report](../results/fgsm_cpu_s42/README.md)
+for the executed notebook, CSV, curves, source snapshot and reproduction commands.
+The [combination records](../results/cutout_rotation/README.md) include 160-epoch
+histories and training curves. These CPU results can be reported with the actual
+environment; the optional TPU 2.9 notebook has not been run on TPU.
+
+The setup and selection instructions below document the earlier workflow.
+The original Cutout selection was initially taken from team documentation and
+was subsequently confirmed from the actual completed runs. Historical records
+retain that distinction. No test result was used to select hyperparameters.
+
 ## What is implemented
 
 - Existing shared ResNet-20 and four-angle rotation objective are reused.
@@ -218,5 +237,5 @@ available in the isolated training environment.
 Both Rotation runs completed 160 epochs on 2026-12-02. The executed notebook,
 summary and extracted learning curves are included in `results/rotation/` and
 `notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb`. Weight 0.5 was selected
-from validation accuracy (90.98%, versus 90.78% for weight 0.1). No official test
-evaluation or formal Cutout + Rotation/FGSM result is claimed.
+from validation accuracy (90.98%, versus 90.78% for weight 0.1). The later formal
+Cutout + Rotation and official-test FGSM results are linked at the top of this document.

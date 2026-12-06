@@ -194,3 +194,12 @@
 - 第二组从第 37 轮检查点恢复，最终图表读取完整历史。已完成 notebook 和摘要见 `notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb`、`results/rotation/`。最终模型和完整逐轮文件仍位于用户的新账号 Drive，尚未独立下载到本地核验。
 - 后续使用英文、无代码注释的 `notebooks/Kaixiang_Rotation_Experiments.ipynb`；详细训练输出写日志，结果单元格统一读取累计记录。绘图子进程显式使用 `MPLBACKEND=Agg`。
 - 不修改已冻结的训练源码、配置或依赖来绕过检查点恢复校验。Git 中保留小型源码归档及必要结果摘要；模型和数据继续使用 Drive。组合训练与正式 FGSM 仍需队友的完整运行目录。
+
+## 15. Cutout + Rotation 与正式 FGSM 更新（2026-12-05）
+
+- Cutout16 + Rotation0.5 已完成 160 epochs，最佳验证准确率 91.54%。两组自有选定模型及七个队友检查点均已实际下载并核验；九个检查点在完整 5,000 张验证图像上复现保存的准确率。Rotation0.1 的依据仍是先前已执行 notebook，不包含在本次九检查点审计中。
+- 六个验证集选定模型已完成全部 10,000 张官方测试图像、五档 epsilon 的 FGSM。训练为 TPU/PyTorch-XLA 2.9，正式 FGSM 为统一 CPU/PyTorch 2.11。环境不同不意味着必须重训或 TPU 复测；报告必须如实区分训练和评估平台，不能声称已完成 TPU 2.9 最终评估。
+- 原始结果、CSV、PNG/SVG、评估源码快照和验证审计见 `results/fgsm_cpu_s42/`，带输出 notebook 见 `notebooks/Kaixiang_FGSM_Completed.ipynb`。组合配置、元数据、完整逐轮记录和训练曲线见 `results/cutout_rotation/`。
+- 原始 Cutout16 和 NumPy 2.3.3 重训版的最佳模型张量完全相同；本次使用重训版。此对照不代表所有包版本差异都没有影响。测试结果未用于重新选参。
+- 可选 `Kaixiang_FGSM_TPU29.ipynb` 已完成本地语法、输入哈希和 CPU 替代的流程检查，尚未实际执行 TPU 复测。CPU 结果保留为已执行结果；不要把未执行 notebook 当作 TPU 实验输出。
+- 历史摘要和原始记录保留当时状态；最新完成情况以本节及对应结果 README 为准。模型、数据集和划分仍通过 Drive 交付，未加入普通 Git 历史。团队损坏测试与最终报告/海报需另行汇总。

@@ -1,0 +1,25 @@
+{
+  "criterion": "Best validation accuracy within the original two-setting sweeps",
+  "cutout": {
+    "8": 0.9186,
+    "16": 0.9328
+  },
+  "mixup": {
+    "0.2": 0.9182,
+    "1.0": 0.9212
+  },
+  "rotation": {
+    "0.1": 0.9078,
+    "0.5": 0.9098
+  },
+  "cutout_checkpoint": "The NumPy 2.3.3 retrain has tensor-identical best weights to the original selected Cutout16.",
+  "runs": [
+    "baseline_colab_s42",
+    "cutout16_colab_s42_retrain_numpy233",
+    "mixup_alpha10_colab_s42",
+    "cutout16_mixup_alpha10_colab_s42",
+    "rotation_w05_colab_s42",
+    "cutout16_rotation_w05_colab_s42"
+  ],
+  "official_test_used_for_selection": false
+}

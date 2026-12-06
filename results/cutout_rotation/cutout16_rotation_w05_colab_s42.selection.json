@@ -1,0 +1,7 @@
+{
+  "cutout_length": 16,
+  "cutout_selection_source": "https://github.com/chaofan-xu/ECE661-Course-Project/blob/70d607572297671d30d82534619fd62eb1bc606b/docs/COLAB_SETUP.md",
+  "cutout_original_records_verified": false,
+  "rotation_weight": 0.5,
+  "rotation_run": "rotation_w05_colab_s42"
+}

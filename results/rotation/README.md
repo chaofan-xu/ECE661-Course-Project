@@ -31,8 +31,10 @@ or a claim of statistical significance.
 
 The weight-0.5 run resumed after epoch 37. The plots include the full 1–160 epoch
 histories. Detailed resume provenance is retained in the Drive run directories.
-The exported notebook was checked locally; final Drive checkpoints and the full
-320-row metrics file have not been independently downloaded to this checkout.
+The exported notebook was checked locally. The selected weight-0.5 checkpoint
+and its complete 160-epoch records were subsequently downloaded and validated;
+the weight-0.1 sweep evidence remains the original executed notebook. See the
+[later validation audit](../fgsm_cpu_s42/validation_audit.json).
 
 ## Reproduction and model handoff
 
@@ -60,6 +62,8 @@ Each run directory contains `best.pt`, `last.pt`, `config.json`, `metadata.json`
 directories through the team's Drive access; no account-specific sharing link
 is included in this repository yet. A notebook alone does not contain models.
 
-The official test evaluation, formal Cutout + Rotation run and six-model FGSM
-evaluation remain outstanding. Combination selection requires both completed
-Cutout settings; FGSM requires the final selected checkpoints for all six models.
+The [formal Cutout + Rotation run](../cutout_rotation/README.md) and
+[six-model official-test FGSM evaluation](../fgsm_cpu_s42/README.md) are now
+complete. The latter used a shared CPU/PyTorch 2.11 evaluation environment.
+The original `summary.json` is the dated Rotation-sweep snapshot; its outstanding
+items and download status describe that earlier checkpoint, not current status.

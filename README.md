@@ -113,7 +113,7 @@ Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供�
 
 另一 alpha 使用 `configs/mixup_alpha10.json` 和不同运行名。正式 TPU 实验仍须先通过硬件 pilot 并冻结协议，再将上文基线命令中的 `--config` 与 `--name` 替换为相应 Mixup 配置和运行名，保留共享路径及后端参数，不添加短训练限制。组合模板填好选定参数后使用同一个入口。
 
-若后续注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。两档 Rotation 已完成正式训练和验证选参，结果见下节；完整九配置实验和最终测试评估尚未完成。
+若后续注册器使用额外模块，放入 `src/ece661/` 顶层以纳入源码快照，并通过自己的 Python 入口先注册后调用 `run`。旋转推理使用分类 `forward`，无需调用旋转头。两档 Rotation、Cutout + Rotation 和六模型 FGSM 已完成，结果见下节；损坏测试及团队最终报告需另行汇总。
 
 ## C / Kaixiang 的 Rotation 与 FGSM
 
@@ -131,11 +131,21 @@ Cutout 使用 `configs/cutout8.json` 或 `configs/cutout16.json`，同样提供�
 | 0.1 | 90.78% | 119 |
 | 0.5 | **90.98%** | 89 |
 
-按验证集选择权重 **0.5**。这是一组固定种子的验证结果，尚未评估官方测试集。
+按验证集选择权重 **0.5**。这是一组固定种子的验证结果；最终测试另见下方 FGSM 报告。
 结果说明、曲线及来源见 [Rotation results](results/rotation/README.md)，
 带输出的运行记录见 [completed notebook](notebooks/Kaixiang_Rotation_Experiments_Completed.ipynb)。
 模型、完整逐轮日志及划分文件保存在 Drive；Git 中仅保存代码、必要摘要和源码归档。
-Cutout + Rotation 需要队友两档 Cutout 的完整结果来选参；最终 FGSM 需要六个模型的完整运行目录。
+Cutout + Rotation（length 16、weight 0.5）已完成 160 epochs，最佳验证准确率为 **91.54%**。
+六个最终模型已在同一 **CPU / PyTorch 2.11** 环境完成全部 10,000 张测试图像、五档 epsilon 的 FGSM 评估；
+模型训练使用 **TPU / PyTorch-XLA 2.9**。报告需分别记录训练和评估环境，不把 CPU 评估耗时当作 TPU 训练耗时。
+
+- [Six-model FGSM results, CSV and curves](results/fgsm_cpu_s42/README.md)
+- [Executed FGSM notebook with outputs](notebooks/Kaixiang_FGSM_Completed.ipynb)
+- [Cutout + Rotation records and training curves](results/cutout_rotation/README.md)
+- [Cutout + Rotation training/resume notebook](notebooks/Kaixiang_Cutout_Rotation.ipynb)
+
+CPU 结果可用于报告，无需为了报告重训或等待 TPU 配额。
+[TPU 2.9 评估 notebook](notebooks/Kaixiang_FGSM_TPU29.ipynb)仅作可选复核，目前未执行 TPU 复测。
 
 ## 来源与当前范围
 

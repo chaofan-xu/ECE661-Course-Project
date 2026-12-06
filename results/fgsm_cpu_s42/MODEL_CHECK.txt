@@ -1,0 +1,27 @@
+CIFAR-10 model handoff verification
+
+All nine downloaded checkpoints passed restricted loading, finite-weight checks,
+formal 160-epoch completion checks, and shared data-split/source verification.
+Every checkpoint reproduced its saved accuracy on all 5000 validation images.
+Each checkpoint also passed a 16-image validation FGSM smoke test.
+
+The original Cutout16 and NumPy-2.3.3 retrain best model tensors are identical.
+The retrained copy is used in the final six-model evaluation.
+Training was on Colab TPU with PyTorch/XLA 2.9.
+All final evaluations use the same local CPU environment, PyTorch 2.11.
+Training and evaluation environments are recorded in the JSON artifacts.
+
+Validation accuracies:
+baseline_colab_s42: 91.40%
+cutout16_colab_s42: 93.28%
+cutout16_colab_s42_retrain_numpy233: 93.28%
+cutout16_mixup_alpha10_colab_s42: 90.98%
+cutout8_colab_s42: 91.86%
+mixup_alpha02_colab_s42: 91.82%
+mixup_alpha10_colab_s42: 92.12%
+cutout16_rotation_w05_colab_s42: 91.54%
+rotation_w05_colab_s42: 90.98%
+
+All 160 epochs of the original and retrained Cutout16 also have identical
+training loss, classification loss, auxiliary loss, training accuracy,
+validation loss and validation accuracy. Execution timings differ.

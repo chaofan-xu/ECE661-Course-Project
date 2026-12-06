@@ -1,0 +1,200 @@
+[
+  {
+    "run": "baseline_colab_s42",
+    "method": "baseline",
+    "epochs": 160,
+    "best_validation_accuracy": 0.914,
+    "training_seconds": 2593.272789421,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "cutout16_colab_s42",
+    "method": "cutout",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9328,
+    "training_seconds": 2621.3585799329994,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "cutout16_colab_s42_retrain_numpy233",
+    "method": "cutout",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9328,
+    "training_seconds": 2542.238485744,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.3.3",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]"
+    },
+    "training_pillow": "11.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "cutout16_mixup_alpha10_colab_s42",
+    "method": "cutout_mixup",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9098,
+    "training_seconds": 2641.347224816,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "cutout8_colab_s42",
+    "method": "cutout",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9186,
+    "training_seconds": 2579.864059964999,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "mixup_alpha02_colab_s42",
+    "method": "mixup",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9182,
+    "training_seconds": 2681.392027827,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "mixup_alpha10_colab_s42",
+    "method": "mixup",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9212,
+    "training_seconds": 2613.3644001739995,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.0.2",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]"
+    },
+    "training_pillow": "12.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "cutout16_rotation_w05_colab_s42",
+    "method": "cutout_rotation",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9154,
+    "training_seconds": 3998.622702265,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.3.3",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]"
+    },
+    "training_pillow": "11.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  },
+  {
+    "run": "rotation_w05_colab_s42",
+    "method": "rotation",
+    "epochs": 160,
+    "best_validation_accuracy": 0.9098,
+    "training_seconds": 3182.208639788,
+    "training_environment": {
+      "packages": {
+        "ece661-regularization": "0.1.0",
+        "libtpu": "0.0.21",
+        "numpy": "2.3.3",
+        "torch": "2.9.0+cpu",
+        "torch-tpu": null,
+        "torch-xla": "2.9.0",
+        "torchvision": "0.24.0+cpu"
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python": "3.12.15 (main, Oct 21 2026, 17:47:06) [Clang 23.1.3 ]"
+    },
+    "training_pillow": "11.3.0",
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd"
+  }
+]

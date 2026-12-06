@@ -1,0 +1,31 @@
+{
+  "backend": "xla",
+  "batch_size": 128,
+  "cpu_threads": 4,
+  "cutout_length": 16,
+  "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+  "download": true,
+  "epochs": 160,
+  "learning_rate": 0.1,
+  "lr_gamma": 0.1,
+  "max_train_batches": null,
+  "max_val_batches": null,
+  "method": "cutout_rotation",
+  "milestones": [
+    80,
+    120
+  ],
+  "mixup_alpha": 0.0,
+  "momentum": 0.9,
+  "name": "cutout16_rotation_w05_colab_s42",
+  "num_workers": 0,
+  "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+  "rotation_weight": 0.5,
+  "seed": 42,
+  "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+  "split_seed": 661,
+  "synthetic": false,
+  "synthetic_train_size": 256,
+  "synthetic_val_size": 131,
+  "weight_decay": 0.0001
+}
