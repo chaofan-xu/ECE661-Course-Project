@@ -86,3 +86,11 @@ been executed on TPU. Local checks covered syntax, input hashes and the trained
 gradient-check program using CPU substitution, not CPU/TPU equivalence.
 TPU re-evaluation is not required to report these CPU results; state the actual
 evaluation environment. No models need to be retrained for this evaluation.
+
+For optional TPU evaluation, `ROOT` is the mounted training input directory.
+The notebook saves downloaded inputs, new results and the export under the
+runtime account's own `MyDrive/ECE661-FGSM`, outside the shared training folder.
+A shortcut visible in the Drive web UI does not establish write access through
+the Colab mount. The gradient subprocess checks output-directory creation and
+file writing before starting TPU computation. Results are in
+`ECE661-FGSM/fgsm_test_xla29_s42`; the ZIP is in `ECE661-FGSM/handoff`.
