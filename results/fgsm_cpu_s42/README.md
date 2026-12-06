@@ -38,8 +38,10 @@ nonzero epsilon here; neither combination improves over standalone Mixup.
   Original and retrained Cutout16 best model tensors were identical; the retrain
   is the copy evaluated here. The audit does not include the weight-0.1 Rotation
   checkpoint, whose sweep evidence is in the earlier completed notebook.
-- `training_runs.json`: training environments and summed training-epoch seconds;
-  those times do not include every session, validation or checkpoint overhead.
+- `training_runs.json`: training environments, summed training/validation epoch
+  seconds and the last trainer invocation duration. After a resume, the last
+  session duration is not total training time. Epoch sums exclude session setup
+  and checkpoint overhead.
 - `code/`: exact evaluation source snapshot, preserved without rewriting.
 - [Executed notebook](../../notebooks/Kaixiang_FGSM_Completed.ipynb): original
   executed code, printed table and embedded curve. Its cells use the original
