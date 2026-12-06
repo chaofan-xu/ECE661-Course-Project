@@ -1,0 +1,40 @@
+{
+  "verified_via": "Google Drive API size and MD5 comparison",
+  "verified_files": [
+    {
+      "name": "report.json",
+      "bytes": 22407,
+      "md5": "59f0d17c0299602cb03b2202b8e58618"
+    },
+    {
+      "name": "conditions.csv",
+      "bytes": 4789,
+      "md5": "b870ec352983baf54de88fc524f67598"
+    },
+    {
+      "name": "fgsm_curve.png",
+      "bytes": 136657,
+      "md5": "9e7a14ab04ce7aa180315f0dbe044a05"
+    },
+    {
+      "name": "fgsm_curve.svg",
+      "bytes": 56826,
+      "md5": "2a8c7f893a015d9a98b76ff5ba82b8ec"
+    },
+    {
+      "name": "trained_model_gradient_check.json",
+      "bytes": 2105,
+      "md5": "c774c0dd5f5f5166e1d8e0acd850f0cb"
+    },
+    {
+      "name": "cpu_tpu_comparison.csv",
+      "bytes": 1462,
+      "md5": "6f045c88ee6fce88f2b7c61146c54d1d"
+    }
+  ],
+  "archive": {
+    "name": "kaixiang_fgsm_tpu29_results.zip",
+    "size": "13637997",
+    "md5Checksum": "2719e003bd3bf686a2477b9cc6d106ab"
+  }
+}

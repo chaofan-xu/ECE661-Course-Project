@@ -16,7 +16,10 @@ training used TPU/PyTorch-XLA 2.9. Use the [FGSM report](../results/fgsm_cpu_s42
 for the executed notebook, CSV, curves, source snapshot and reproduction commands.
 The [combination records](../results/cutout_rotation/README.md) include 160-epoch
 histories and training curves. These CPU results can be reported with the actual
-environment; the optional TPU 2.9 notebook has not been run on TPU.
+environment. The subsequent [full TPU 2.9 evaluation](../results/fgsm_tpu29_s42/README.md)
+is also complete, with saved outputs and a CPU/TPU comparison. Clean accuracy
+matches; FGSM differences reach 2.19 percentage points. Use one complete,
+explicitly labeled evaluation table and curve in the report.
 
 The setup and selection instructions below document the earlier workflow.
 The original Cutout selection was initially taken from team documentation and

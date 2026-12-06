@@ -80,10 +80,10 @@ python -m ece661.plots fgsm \
   --output artifacts/fgsm_cpu_reproduction/fgsm_curve
 ```
 
-The [optional TPU notebook](../../notebooks/Kaixiang_FGSM_TPU29.ipynb) restores
-PyTorch/XLA 2.9 and can compare these results against TPU evaluation. It has not
-been executed on TPU. Local checks covered syntax, input hashes and the trained
-gradient-check program using CPU substitution, not CPU/TPU equivalence.
+The [TPU notebook](../../notebooks/Kaixiang_FGSM_TPU29.ipynb) restores
+PyTorch/XLA 2.9. The subsequent [full TPU evaluation](../fgsm_tpu29_s42/README.md)
+is complete. Clean accuracies match; FGSM differences reach 2.19 percentage
+points, so the CPU and TPU tables must retain their separate environment labels.
 TPU re-evaluation is not required to report these CPU results; state the actual
 evaluation environment. No models need to be retrained for this evaluation.
 

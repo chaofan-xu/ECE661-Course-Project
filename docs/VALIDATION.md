@@ -1,6 +1,6 @@
 # 本地验证记录
 
-最新状态（2026-12-05）：已核验九个下载的正式检查点，完整 5,000 张验证图像均复现保存的准确率。六个选定模型已在统一 CPU/PyTorch 2.11 环境完成全部 10,000 张测试图像的 FGSM；原训练环境为 TPU/PyTorch-XLA 2.9。结果与原始审计见 [FGSM results](../results/fgsm_cpu_s42/README.md)。可选 TPU 2.9 复测 notebook 尚未实际执行。下文按日期保留早期检查记录，不代表当前实验仍未完成。
+最新状态：已核验九个下载的正式检查点，完整 5,000 张验证图像均复现保存的准确率。六个选定模型已分别完成 CPU/PyTorch 2.11 与 TPU/PyTorch-XLA 2.9 的全测试集 FGSM，均为 10,000 张图像、五档 epsilon。模型/数据哈希与 clean accuracy 一致，FGSM 最大相差 2.19 个百分点。见 [CPU results](../results/fgsm_cpu_s42/README.md) 与 [TPU results](../results/fgsm_tpu29_s42/README.md)。下文按日期保留早期检查记录，不代表当前实验仍未完成。
 
 ## Mixup 本机验证（2026-11-11）
 
