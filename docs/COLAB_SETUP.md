@@ -193,7 +193,7 @@ python -u -m ece661.train --config "configs/mixup_alpha$ALPHA.json" \
 
 按第 1、2 节挂载 Drive、解压现有项目 ZIP 并安装项目，再将仓库中的 `scripts/evaluate_corruptions.py` 上传到 Drive 的 `My Drive/ECE661-Colab/evaluate_corruptions.py`。下方单元安装固定版本的 `imagecorruptions` 和无图形界面的 OpenCV，使用该 TPU 镜像预装的 NumPy、SciPy、Pillow 和 scikit-image。[Colab TPU 镜像包清单](https://github.com/googlecolab/backend-info/blob/ec53f93fe44a9cab118dc5451527b18e36e1a643/pip-freeze.tpu.txt) · [imagecorruptions 1.1.2](https://pypi.org/project/imagecorruptions/1.1.2/)
 
-以下四个 `best.pt` 已按验证集确定。Rotation 和 Cutout + Rotation 完成后，将各自选定的 `best.pt` 路径添加到 `CHECKPOINTS`，或只在该数组中填写新增的两个路径。两次运行使用相同的 `OUT`、划分、种子和 Colab 环境，后加入的模型会复用同一批损坏图像。脚本核对检查点的划分哈希，并复用训练器的分类评估函数。
+下方用四个检查点演示验证集评估。若需纳入 Rotation 和 Cutout + Rotation，可将第 6 节列出的对应路径追加到 `CHECKPOINTS`，也可以在第二次运行时只传入这两个路径。两次运行使用相同的 `OUT`、划分、种子和 Colab 环境，后加入的模型会复用同一批损坏图像。脚本核对检查点的划分哈希，并复用训练器的分类评估函数。
 
 ```bash
 %%bash
@@ -216,10 +216,37 @@ python -u "$ROOT/evaluate_corruptions.py" \
   --output-dir "$OUT" --corruption-seed 661 --checkpoint "${CHECKPOINTS[@]}"
 ```
 
-脚本只读取训练分区中固定的 5,000 张验证图像，在 CPU 上生成 Gaussian noise、shot noise、impulse noise、brightness 和 contrast，各使用第 1 至 5 档强度。结果中的准确率以 0–1 的比例保存，`official_test_used` 为 `false`。
+以上命令默认使用训练分区中固定的 5,000 张验证图像，在 CPU 上生成 Gaussian noise、shot noise、impulse noise、brightness 和 contrast，各使用第 1 至 5 档强度。验证报告中 `official_test_used` 为 `false`，准确率以 0–1 的比例保存。
 
 - `report.json` 保存每个模型的检查点哈希、所选轮次、训练配置、干净验证指标、25 个条件的准确率、正确数、样本数、损失与耗时，以及每次完成的评估会话记录。汇总包括 25 条件的非加权平均准确率、按损坏类型和强度分组的平均值，以及相对干净验证准确率的下降值。
 - `conditions.csv` 记录逐模型、逐条件的指标及损坏图像哈希，可直接用于绘图或汇总。
 - `images/` 保存 25 个条件的原始 `uint8` 图像数组，共约 366 MiB。报告记录每批图像的种子和哈希。输出目录还包含划分文件及评估脚本快照。
 
-评估中断后，使用相同参数重新运行单元。脚本复用已保存的损坏图像和已完成的结果。确认旧评估进程已经退出后，可以清理该输出目录中残留的 `.running.lock`。正式测试集评估在项目选模完成后按协议另行运行。
+评估中断后，使用相同参数重新运行单元。脚本复用已保存的损坏图像和已完成的结果。确认旧评估进程已经退出后，可以清理该输出目录中残留的 `.running.lock`。
+
+## 6. 官方测试集的六模型损坏评估
+
+完成验证选优后，从仓库根目录执行下列 Bash 命令。将 `DATA_ROOT`、`SPLIT_PATH` 和 `RUNS_ROOT` 设为实际位置。数据目录中应已有官方 CIFAR-10 Python 数据包，`SPLIT_PATH` 指向训练时保存的 `cifar10_s661.npz`，`RUNS_ROOT` 包含各运行目录。用原训练划分的 SHA-256 核对检查点来源，评估样本取自官方测试分区。六个权重及其哈希见 [已选模型](../results/fgsm_cpu_s42/selection.json) 和 [检查点记录](../results/fgsm_cpu_s42/report.json)。
+
+本次 CPU 运行使用 Python 3.12、仓库固定的 CPU 依赖和以下损坏评估包。在已激活的 CPU 项目环境中安装：
+
+```bash
+python -m pip install "imagecorruptions==1.1.2" "opencv-python==4.11.0.86" \
+  "scikit-image==0.25.2" "scipy==1.16.3" "setuptools==80.9.0" "numpy==2.3.3" "Pillow==11.3.0"
+```
+
+```bash
+python -m scripts.evaluate_corruptions --split test --backend cpu \
+  --data-root "$DATA_ROOT" --split-path "$SPLIT_PATH" \
+  --output-dir artifacts/corruption_test_s42 --corruption-seed 661 --batch-size 128 \
+  --checkpoint "$RUNS_ROOT/baseline_colab_s42/best.pt" \
+    "$RUNS_ROOT/cutout16_colab_s42_retrain_numpy233/best.pt" \
+    "$RUNS_ROOT/mixup_alpha10_colab_s42/best.pt" \
+    "$RUNS_ROOT/cutout16_mixup_alpha10_colab_s42/best.pt" \
+    "$RUNS_ROOT/rotation_w05_colab_s42/best.pt" \
+    "$RUNS_ROOT/cutout16_rotation_w05_colab_s42/best.pt"
+```
+
+首次测试应使用独立于验证评估的输出目录。报告会标记 `dataset=cifar10_test`、`official_test_used=true`，每个模型的 `clean_test` 和每个损坏条件各统计 10,000 张图像。可以先传入已获得的检查点，再以相同设置和输出目录传入其余模型。脚本核对数据、环境和种子，复用相同的损坏图。完整的 `conditions.csv` 有 150 条记录，`report.json` 包含每个模型跨 25 个条件的等权平均准确率。
+
+本次已按上述设置在 CPU 上完成六模型评估。本机 `RUNS_ROOT` 为 `artifacts/corruption_inputs/runs`，两种 Rotation 的 `best.pt` 已与此前 FGSM 记录的 SHA-256 核对。完整数据、六模型曲线及海报见[官方测试集损坏评估报告](../results/corruption_test_s42/README.md)。

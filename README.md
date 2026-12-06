@@ -1,5 +1,7 @@
 # ECE 661 · ResNet-20 正则化与鲁棒性
 
+[英文课程报告（PDF）](Report/regularization_robustness.pdf) · [报告 LaTeX 源文件包](Report/report_latex_source.zip) · [课程海报（PDF）](results/corruption_test_s42/poster/ECE661_Project_Poster.pdf) · [可编辑海报（PowerPoint）](results/corruption_test_s42/poster/ECE661_Project_Poster.pptx)。六个已选模型的[损坏评估和分强度分析](results/corruption_test_s42/README.md)使用官方测试集，与[白盒 FGSM 评估](results/fgsm_tpu29_s42/README.md)使用相同的已选检查点。
+
 项目已具备共享训练管线、CIFAR ResNet-20、基线、Cutout、Mixup 与 Cutout + Mixup，以及 CPU/TPU pilot 入口。基线已通过本机单元检查及真实 CIFAR-10 短训练；Mixup 的实际检查范围见 [验证记录](docs/VALIDATION.md)。TPU 环境安装、算子兼容、耗时、收敛和本组额度均需在真实课程 VM 上确认。
 
 ## 本机快速开始
@@ -152,6 +154,10 @@ CPU 结果可用于报告，无需为了报告重训或等待 TPU 配额。
 8 个代码格均执行完成，无错误输出。测试阶段正常复用已完成的六模型结果。
 两套评估的模型和数据哈希一致，clean accuracy 一致，但 FGSM 最大相差 **2.19 个百分点**。
 报告若采用 TPU 结果，应使用完整的 TPU 表格和曲线；CPU 结果保留为独立对照。
+
+## 官方测试集损坏评估
+
+六个已选模型均已在本机 CPU 上完成官方 CIFAR-10 测试集的损坏评估。五种损坏各有五档强度，每个条件覆盖全部 10,000 张测试图像。Mixup 的 25 条件平均准确率最高（44.03%），Rotation 在脉冲噪声上平均最好（31.09%），Cutout-16 在亮度变化上平均最好（85.37%）。[实验报告、150 条逐条件结果与海报图表](results/corruption_test_s42/README.md) · [评估复现命令](docs/COLAB_SETUP.md#6-官方测试集的六模型损坏评估)。
 
 ## 来源与当前范围
 

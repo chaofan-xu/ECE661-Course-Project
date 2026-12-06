@@ -1,0 +1,1687 @@
+{
+  "completed_sessions": [
+    {
+      "evaluator_sha256": "d3eaa932796ec1b9304d69a639c56d31c64c7b7cb7bab1557121ae2756c725d2",
+      "finished_utc": "2026-12-06T05:30:25.901644+00:00",
+      "methods": [
+        "baseline",
+        "cutout",
+        "cutout_mixup",
+        "mixup"
+      ],
+      "seconds": 235.34133189999557,
+      "started_utc": "2026-12-06T05:26:30.556479+00:00"
+    },
+    {
+      "evaluator_sha256": "d3eaa932796ec1b9304d69a639c56d31c64c7b7cb7bab1557121ae2756c725d2",
+      "finished_utc": "2026-12-06T06:02:29.223381+00:00",
+      "methods": [
+        "cutout_rotation",
+        "rotation"
+      ],
+      "seconds": 101.06807090000075,
+      "started_utc": "2026-12-06T06:00:48.154169+00:00"
+    }
+  ],
+  "created_utc": "2026-12-06T05:26:33.084368+00:00",
+  "images": {
+    "brightness_s1": {
+      "corruption": "brightness",
+      "file": "images/brightness_s1.npy",
+      "seed": 3485026864,
+      "severity": 1,
+      "sha256": "6859327692a8e61ec0df85921b1ac4dc6a96d60f54dbc8040fa466f6e5d41d1b"
+    },
+    "brightness_s2": {
+      "corruption": "brightness",
+      "file": "images/brightness_s2.npy",
+      "seed": 1453330636,
+      "severity": 2,
+      "sha256": "403b53d0cf9604f7e7568a375456ee49d83ad76de3bebd62d81153ec038e16e4"
+    },
+    "brightness_s3": {
+      "corruption": "brightness",
+      "file": "images/brightness_s3.npy",
+      "seed": 1149469914,
+      "severity": 3,
+      "sha256": "4e7504eda83b69f09591ac721f8b450f6e5380793a5968bea8b1a8fad384a248"
+    },
+    "brightness_s4": {
+      "corruption": "brightness",
+      "file": "images/brightness_s4.npy",
+      "seed": 4092810439,
+      "severity": 4,
+      "sha256": "6accdfdb6b841170fbab659ac3d1a74482d701a32050d674ff8e587550e78e73"
+    },
+    "brightness_s5": {
+      "corruption": "brightness",
+      "file": "images/brightness_s5.npy",
+      "seed": 3901647185,
+      "severity": 5,
+      "sha256": "37b96dcf009a2b2193d49489d41f28f1bdab7276a226eed1f7a1878c0b50d239"
+    },
+    "contrast_s1": {
+      "corruption": "contrast",
+      "file": "images/contrast_s1.npy",
+      "seed": 3112280006,
+      "severity": 1,
+      "sha256": "66e3b104d6fddace18ff4fbca8570584d40854f76c4759fa6a480f3f162fd72f"
+    },
+    "contrast_s2": {
+      "corruption": "contrast",
+      "file": "images/contrast_s2.npy",
+      "seed": 289814203,
+      "severity": 2,
+      "sha256": "d875badf40f41fb8759e0426771370532fdfa14425f7c4959276a151db305d04"
+    },
+    "contrast_s3": {
+      "corruption": "contrast",
+      "file": "images/contrast_s3.npy",
+      "seed": 3137129850,
+      "severity": 3,
+      "sha256": "7dde4814ad2adacaeec49618e3453353ea7698da0ba65161ac7de8aadb40dbde"
+    },
+    "contrast_s4": {
+      "corruption": "contrast",
+      "file": "images/contrast_s4.npy",
+      "seed": 3283860736,
+      "severity": 4,
+      "sha256": "dc4e39723eed15b4ba596863fd42cf5602398feec1d190b2245115831f86890e"
+    },
+    "contrast_s5": {
+      "corruption": "contrast",
+      "file": "images/contrast_s5.npy",
+      "seed": 1166771087,
+      "severity": 5,
+      "sha256": "1b1c69639377bceb9e65ed5c711181298467b0f0d590c96e036453cbde1540fa"
+    },
+    "gaussian_noise_s1": {
+      "corruption": "gaussian_noise",
+      "file": "images/gaussian_noise_s1.npy",
+      "seed": 3989185800,
+      "severity": 1,
+      "sha256": "3a749e6fefa5741e3603b088cce55d97f0919232adc3b7213d7f75b71ba24d76"
+    },
+    "gaussian_noise_s2": {
+      "corruption": "gaussian_noise",
+      "file": "images/gaussian_noise_s2.npy",
+      "seed": 2081129804,
+      "severity": 2,
+      "sha256": "3d7e6346d6be3ac90c2686d932c727367cbcb63b20ebf7a4eb7844fda10c250a"
+    },
+    "gaussian_noise_s3": {
+      "corruption": "gaussian_noise",
+      "file": "images/gaussian_noise_s3.npy",
+      "seed": 1848626459,
+      "severity": 3,
+      "sha256": "7affb7c27b69f20910830e3b81dfc8883844e88cef69b0cf466cdb930e661e38"
+    },
+    "gaussian_noise_s4": {
+      "corruption": "gaussian_noise",
+      "file": "images/gaussian_noise_s4.npy",
+      "seed": 2448986158,
+      "severity": 4,
+      "sha256": "e760146c1ca7b4c6088fc95a0a87d2f5ce0c8bfbb22102385578d2c387323a8e"
+    },
+    "gaussian_noise_s5": {
+      "corruption": "gaussian_noise",
+      "file": "images/gaussian_noise_s5.npy",
+      "seed": 2710954119,
+      "severity": 5,
+      "sha256": "5c319e659c7b9f990e802b31febcbbd1e2e844dc3e314dfbec97fd8ef461f80f"
+    },
+    "impulse_noise_s1": {
+      "corruption": "impulse_noise",
+      "file": "images/impulse_noise_s1.npy",
+      "seed": 3936242343,
+      "severity": 1,
+      "sha256": "d2ce78b62c7bf848e1d427cedd75d4e8c88356b1c280acf72dfdf24ccafeb01b"
+    },
+    "impulse_noise_s2": {
+      "corruption": "impulse_noise",
+      "file": "images/impulse_noise_s2.npy",
+      "seed": 1609374062,
+      "severity": 2,
+      "sha256": "9ed569c1e9db526ff8259d02d7ad4d6b3615543ac23bb96667202e602628d8fe"
+    },
+    "impulse_noise_s3": {
+      "corruption": "impulse_noise",
+      "file": "images/impulse_noise_s3.npy",
+      "seed": 3195395222,
+      "severity": 3,
+      "sha256": "e3372b7c2c5457e74e33c85d2a56d74fce0ec5a9f75ce7ebeb266f8ab16e5a8c"
+    },
+    "impulse_noise_s4": {
+      "corruption": "impulse_noise",
+      "file": "images/impulse_noise_s4.npy",
+      "seed": 1121213539,
+      "severity": 4,
+      "sha256": "8df484cf4af30bb6d9d6f31f66b4cde76520a7e1c03fdba2d72e44c409cccdae"
+    },
+    "impulse_noise_s5": {
+      "corruption": "impulse_noise",
+      "file": "images/impulse_noise_s5.npy",
+      "seed": 2669618857,
+      "severity": 5,
+      "sha256": "748a6cd6e78bd2406cc16007c457f322fc2e469cb9449b4b6fcd598304e173d8"
+    },
+    "shot_noise_s1": {
+      "corruption": "shot_noise",
+      "file": "images/shot_noise_s1.npy",
+      "seed": 1670425337,
+      "severity": 1,
+      "sha256": "788a0cbf597799f43c2e3e7f354097ad7e58a142ea2fa00a55c73aeb2dc484f1"
+    },
+    "shot_noise_s2": {
+      "corruption": "shot_noise",
+      "file": "images/shot_noise_s2.npy",
+      "seed": 2986802592,
+      "severity": 2,
+      "sha256": "32edae97cdd0a8be3b9276ec532af5efcef7527f1d7e50219677035ea44f6766"
+    },
+    "shot_noise_s3": {
+      "corruption": "shot_noise",
+      "file": "images/shot_noise_s3.npy",
+      "seed": 2635667171,
+      "severity": 3,
+      "sha256": "5f93d9204ab5d976cc4bdcf102f90a6361512432283dad4c5b86dce7a6e68f3e"
+    },
+    "shot_noise_s4": {
+      "corruption": "shot_noise",
+      "file": "images/shot_noise_s4.npy",
+      "seed": 4280414139,
+      "severity": 4,
+      "sha256": "38cf49491db4e28fa1eeaffcbdcf8062fa18a64bf665e8cebdf327431b1088ae"
+    },
+    "shot_noise_s5": {
+      "corruption": "shot_noise",
+      "file": "images/shot_noise_s5.npy",
+      "seed": 1201509684,
+      "severity": 5,
+      "sha256": "a2db60792aed253e3e4234a6cfad8723e229b265835178df12427f1da16caf11"
+    }
+  },
+  "models": {
+    "baseline": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\baseline_colab_s42\\best.pt",
+      "checkpoint_epoch": 116,
+      "checkpoint_sha256": "053c980b0449eb8a8fc84eea760af6f2f0f98476a3ff6f69adfbb2dc7bc63ccf",
+      "checkpoint_validation_accuracy": 0.914,
+      "clean_test": {
+        "accuracy": 0.9079,
+        "correct": 9079,
+        "loss": 0.37839765625,
+        "samples": 10000,
+        "seconds": 2.9963932000027853
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.9024,
+          "correct": 9024,
+          "loss": 0.406162744140625,
+          "samples": 10000,
+          "seconds": 1.832830899998953
+        },
+        "brightness_s2": {
+          "accuracy": 0.8867,
+          "correct": 8867,
+          "loss": 0.486934130859375,
+          "samples": 10000,
+          "seconds": 1.812054200003331
+        },
+        "brightness_s3": {
+          "accuracy": 0.8578,
+          "correct": 8578,
+          "loss": 0.62447099609375,
+          "samples": 10000,
+          "seconds": 1.8624105999988387
+        },
+        "brightness_s4": {
+          "accuracy": 0.8106,
+          "correct": 8106,
+          "loss": 0.87546318359375,
+          "samples": 10000,
+          "seconds": 1.8616018000029726
+        },
+        "brightness_s5": {
+          "accuracy": 0.7368,
+          "correct": 7368,
+          "loss": 1.27566962890625,
+          "samples": 10000,
+          "seconds": 1.8214010000010603
+        },
+        "contrast_s1": {
+          "accuracy": 0.7911,
+          "correct": 7911,
+          "loss": 0.936722265625,
+          "samples": 10000,
+          "seconds": 1.776223699998809
+        },
+        "contrast_s2": {
+          "accuracy": 0.6619,
+          "correct": 6619,
+          "loss": 1.6058921875,
+          "samples": 10000,
+          "seconds": 1.8323027000005823
+        },
+        "contrast_s3": {
+          "accuracy": 0.4165,
+          "correct": 4165,
+          "loss": 3.30339921875,
+          "samples": 10000,
+          "seconds": 1.8715479999955278
+        },
+        "contrast_s4": {
+          "accuracy": 0.1884,
+          "correct": 1884,
+          "loss": 5.550453125,
+          "samples": 10000,
+          "seconds": 1.894525199997588
+        },
+        "contrast_s5": {
+          "accuracy": 0.1395,
+          "correct": 1395,
+          "loss": 5.0197234375,
+          "samples": 10000,
+          "seconds": 1.7873236000014003
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.3919,
+          "correct": 3919,
+          "loss": 4.032366796875,
+          "samples": 10000,
+          "seconds": 2.4506578000000445
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.2284,
+          "correct": 2284,
+          "loss": 5.833023828125,
+          "samples": 10000,
+          "seconds": 2.0141674999977113
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.1523,
+          "correct": 1523,
+          "loss": 6.96071171875,
+          "samples": 10000,
+          "seconds": 1.7256815000000643
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.1148,
+          "correct": 1148,
+          "loss": 8.049078125,
+          "samples": 10000,
+          "seconds": 1.9067072999969241
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.104,
+          "correct": 1040,
+          "loss": 9.25417109375,
+          "samples": 10000,
+          "seconds": 2.461597500005155
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.6415,
+          "correct": 6415,
+          "loss": 1.7506361328125,
+          "samples": 10000,
+          "seconds": 1.81326160000026
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.376,
+          "correct": 3760,
+          "loss": 3.61179140625,
+          "samples": 10000,
+          "seconds": 1.8146304999972926
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.2089,
+          "correct": 2089,
+          "loss": 5.49277890625,
+          "samples": 10000,
+          "seconds": 1.8196162000022014
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1125,
+          "correct": 1125,
+          "loss": 7.95671875,
+          "samples": 10000,
+          "seconds": 1.879604499998095
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.1061,
+          "correct": 1061,
+          "loss": 9.266115625,
+          "samples": 10000,
+          "seconds": 1.8215343000047142
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.3792,
+          "correct": 3792,
+          "loss": 4.3194484375,
+          "samples": 10000,
+          "seconds": 1.9140661999990698
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.2179,
+          "correct": 2179,
+          "loss": 6.086174609375,
+          "samples": 10000,
+          "seconds": 1.8943290000024717
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.1514,
+          "correct": 1514,
+          "loss": 7.18939375,
+          "samples": 10000,
+          "seconds": 1.8601531000022078
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1147,
+          "correct": 1147,
+          "loss": 8.5607828125,
+          "samples": 10000,
+          "seconds": 1.8272446999981184
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.1055,
+          "correct": 1055,
+          "loss": 9.2719203125,
+          "samples": 10000,
+          "seconds": 1.7824939000056474
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.83886,
+          "contrast": 0.43948000000000004,
+          "gaussian_noise": 0.19828,
+          "impulse_noise": 0.289,
+          "shot_noise": 0.19374
+        },
+        "by_severity": {
+          "1": 0.62122,
+          "2": 0.47418000000000005,
+          "3": 0.35738,
+          "4": 0.2682,
+          "5": 0.23838
+        },
+        "clean_accuracy_drop": 0.516028,
+        "mean_accuracy": 0.391872
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 0,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "baseline",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 0.0,
+        "momentum": 0.9,
+        "name": "baseline_colab_s42",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.0,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    },
+    "cutout": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\cutout16_colab_s42_retrain_numpy233\\best.pt",
+      "checkpoint_epoch": 155,
+      "checkpoint_sha256": "9e7aeae4c3c13af52a8fcb572b4e79b089b4cb6e17619f9538b3df25df555b7b",
+      "checkpoint_validation_accuracy": 0.9328,
+      "clean_test": {
+        "accuracy": 0.9251,
+        "correct": 9251,
+        "loss": 0.252762890625,
+        "samples": 10000,
+        "seconds": 2.1334530000021914
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.9168,
+          "correct": 9168,
+          "loss": 0.276781005859375,
+          "samples": 10000,
+          "seconds": 1.80672549999872
+        },
+        "brightness_s2": {
+          "accuracy": 0.8998,
+          "correct": 8998,
+          "loss": 0.33651513671875,
+          "samples": 10000,
+          "seconds": 1.8668851999973413
+        },
+        "brightness_s3": {
+          "accuracy": 0.8724,
+          "correct": 8724,
+          "loss": 0.431330419921875,
+          "samples": 10000,
+          "seconds": 1.861940599999798
+        },
+        "brightness_s4": {
+          "accuracy": 0.826,
+          "correct": 8260,
+          "loss": 0.59859169921875,
+          "samples": 10000,
+          "seconds": 1.8096775000012713
+        },
+        "brightness_s5": {
+          "accuracy": 0.7537,
+          "correct": 7537,
+          "loss": 0.8628421875,
+          "samples": 10000,
+          "seconds": 1.8555980999954045
+        },
+        "contrast_s1": {
+          "accuracy": 0.8117,
+          "correct": 8117,
+          "loss": 0.627990185546875,
+          "samples": 10000,
+          "seconds": 1.8138338000062504
+        },
+        "contrast_s2": {
+          "accuracy": 0.6866,
+          "correct": 6866,
+          "loss": 1.11839365234375,
+          "samples": 10000,
+          "seconds": 1.7607222000006004
+        },
+        "contrast_s3": {
+          "accuracy": 0.4288,
+          "correct": 4288,
+          "loss": 2.438687109375,
+          "samples": 10000,
+          "seconds": 1.877915099998063
+        },
+        "contrast_s4": {
+          "accuracy": 0.1963,
+          "correct": 1963,
+          "loss": 4.397023828125,
+          "samples": 10000,
+          "seconds": 1.8020841000034125
+        },
+        "contrast_s5": {
+          "accuracy": 0.1313,
+          "correct": 1313,
+          "loss": 5.009815625,
+          "samples": 10000,
+          "seconds": 1.7970740999953705
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.2865,
+          "correct": 2865,
+          "loss": 4.67664140625,
+          "samples": 10000,
+          "seconds": 1.924376900002244
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.16,
+          "correct": 1600,
+          "loss": 6.209140625,
+          "samples": 10000,
+          "seconds": 1.9933248000015737
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.119,
+          "correct": 1190,
+          "loss": 7.0186953125,
+          "samples": 10000,
+          "seconds": 1.990834399999585
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.104,
+          "correct": 1040,
+          "loss": 7.3910671875,
+          "samples": 10000,
+          "seconds": 2.0445625000065775
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.0998,
+          "correct": 998,
+          "loss": 7.54554765625,
+          "samples": 10000,
+          "seconds": 2.867021099998965
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.6084,
+          "correct": 6084,
+          "loss": 1.501903515625,
+          "samples": 10000,
+          "seconds": 1.8595612999997684
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.2972,
+          "correct": 2972,
+          "loss": 3.1362857421875,
+          "samples": 10000,
+          "seconds": 1.9002738000053796
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.1537,
+          "correct": 1537,
+          "loss": 4.900977734375,
+          "samples": 10000,
+          "seconds": 1.8219042999990052
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1068,
+          "correct": 1068,
+          "loss": 6.56996640625,
+          "samples": 10000,
+          "seconds": 1.8490979000052903
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.0977,
+          "correct": 977,
+          "loss": 7.14548359375,
+          "samples": 10000,
+          "seconds": 1.8080570999954944
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.2952,
+          "correct": 2952,
+          "loss": 4.521385546875,
+          "samples": 10000,
+          "seconds": 1.9884514000004856
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.1545,
+          "correct": 1545,
+          "loss": 5.9703296875,
+          "samples": 10000,
+          "seconds": 1.8553950999994413
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.1196,
+          "correct": 1196,
+          "loss": 6.83908125,
+          "samples": 10000,
+          "seconds": 1.881159700002172
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1021,
+          "correct": 1021,
+          "loss": 7.53614453125,
+          "samples": 10000,
+          "seconds": 1.892827399999078
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.1001,
+          "correct": 1001,
+          "loss": 7.5153015625,
+          "samples": 10000,
+          "seconds": 1.7917756999959238
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.8537399999999999,
+          "contrast": 0.45094,
+          "gaussian_noise": 0.15386,
+          "impulse_noise": 0.25276000000000004,
+          "shot_noise": 0.1543
+        },
+        "by_severity": {
+          "1": 0.58372,
+          "2": 0.43962,
+          "3": 0.3387,
+          "4": 0.26704,
+          "5": 0.23652
+        },
+        "clean_accuracy_drop": 0.55198,
+        "mean_accuracy": 0.37312
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 16,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "cutout",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 0.0,
+        "momentum": 0.9,
+        "name": "cutout16_colab_s42_retrain_numpy233",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.0,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    },
+    "cutout_mixup": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\cutout16_mixup_alpha10_colab_s42\\best.pt",
+      "checkpoint_epoch": 136,
+      "checkpoint_sha256": "aec05041b59a2faea05fec1cbfd1c082e0864e88f7fcde2059ce55ad457957a2",
+      "checkpoint_validation_accuracy": 0.9098,
+      "clean_test": {
+        "accuracy": 0.9097,
+        "correct": 9097,
+        "loss": 0.3591582763671875,
+        "samples": 10000,
+        "seconds": 2.115817400001106
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.9046,
+          "correct": 9046,
+          "loss": 0.373138134765625,
+          "samples": 10000,
+          "seconds": 1.7973589999965043
+        },
+        "brightness_s2": {
+          "accuracy": 0.8913,
+          "correct": 8913,
+          "loss": 0.412722900390625,
+          "samples": 10000,
+          "seconds": 1.9438580999994883
+        },
+        "brightness_s3": {
+          "accuracy": 0.8696,
+          "correct": 8696,
+          "loss": 0.476818505859375,
+          "samples": 10000,
+          "seconds": 1.8565148999987287
+        },
+        "brightness_s4": {
+          "accuracy": 0.8284,
+          "correct": 8284,
+          "loss": 0.587136181640625,
+          "samples": 10000,
+          "seconds": 1.9312017999982345
+        },
+        "brightness_s5": {
+          "accuracy": 0.7617,
+          "correct": 7617,
+          "loss": 0.748620263671875,
+          "samples": 10000,
+          "seconds": 1.7950324999983422
+        },
+        "contrast_s1": {
+          "accuracy": 0.8526,
+          "correct": 8526,
+          "loss": 0.52608837890625,
+          "samples": 10000,
+          "seconds": 1.7809559000015724
+        },
+        "contrast_s2": {
+          "accuracy": 0.7918,
+          "correct": 7918,
+          "loss": 0.69599853515625,
+          "samples": 10000,
+          "seconds": 1.8662829000022612
+        },
+        "contrast_s3": {
+          "accuracy": 0.6283,
+          "correct": 6283,
+          "loss": 1.09694140625,
+          "samples": 10000,
+          "seconds": 1.850381299998844
+        },
+        "contrast_s4": {
+          "accuracy": 0.2958,
+          "correct": 2958,
+          "loss": 2.2207736328125,
+          "samples": 10000,
+          "seconds": 1.806681899994146
+        },
+        "contrast_s5": {
+          "accuracy": 0.1808,
+          "correct": 1808,
+          "loss": 3.284391796875,
+          "samples": 10000,
+          "seconds": 1.796532100001059
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.2919,
+          "correct": 2919,
+          "loss": 2.1260185546875,
+          "samples": 10000,
+          "seconds": 2.135415099997772
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.2026,
+          "correct": 2026,
+          "loss": 2.7182958984375,
+          "samples": 10000,
+          "seconds": 2.043479700005264
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.1477,
+          "correct": 1477,
+          "loss": 3.39835546875,
+          "samples": 10000,
+          "seconds": 1.7567822000055457
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.142,
+          "correct": 1420,
+          "loss": 3.87433984375,
+          "samples": 10000,
+          "seconds": 2.0123590999937733
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.1196,
+          "correct": 1196,
+          "loss": 4.222198828125,
+          "samples": 10000,
+          "seconds": 2.1112802999996347
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.5392,
+          "correct": 5392,
+          "loss": 1.4840779296875,
+          "samples": 10000,
+          "seconds": 1.8122160000057193
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.3022,
+          "correct": 3022,
+          "loss": 2.402959765625,
+          "samples": 10000,
+          "seconds": 1.8534276999998838
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.2048,
+          "correct": 2048,
+          "loss": 3.0229701171875,
+          "samples": 10000,
+          "seconds": 1.86706409999897
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1542,
+          "correct": 1542,
+          "loss": 3.795178515625,
+          "samples": 10000,
+          "seconds": 1.83624470000359
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.131,
+          "correct": 1310,
+          "loss": 4.183126953125,
+          "samples": 10000,
+          "seconds": 1.8149005000013858
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.2942,
+          "correct": 2942,
+          "loss": 2.188619921875,
+          "samples": 10000,
+          "seconds": 2.1031529999963823
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.2122,
+          "correct": 2122,
+          "loss": 2.8404947265625,
+          "samples": 10000,
+          "seconds": 1.9894992000045022
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.1489,
+          "correct": 1489,
+          "loss": 3.51584765625,
+          "samples": 10000,
+          "seconds": 1.8267435999950976
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1373,
+          "correct": 1373,
+          "loss": 4.01887578125,
+          "samples": 10000,
+          "seconds": 1.9024972999977763
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.1274,
+          "correct": 1274,
+          "loss": 4.193772265625,
+          "samples": 10000,
+          "seconds": 1.8742455999963568
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.85112,
+          "contrast": 0.54986,
+          "gaussian_noise": 0.18076,
+          "impulse_noise": 0.26628,
+          "shot_noise": 0.184
+        },
+        "by_severity": {
+          "1": 0.5765,
+          "2": 0.48002,
+          "3": 0.39986,
+          "4": 0.31154,
+          "5": 0.2641
+        },
+        "clean_accuracy_drop": 0.503296,
+        "mean_accuracy": 0.406404
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 16,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "cutout_mixup",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 1.0,
+        "momentum": 0.9,
+        "name": "cutout16_mixup_alpha10_colab_s42",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.0,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    },
+    "cutout_rotation": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\cutout16_rotation_w05_colab_s42\\best.pt",
+      "checkpoint_epoch": 133,
+      "checkpoint_sha256": "d7947c47af733c2a5e2e8e08128a53e6f6c71a6d271edca7e1b7857f5b9037d1",
+      "checkpoint_validation_accuracy": 0.9154,
+      "clean_test": {
+        "accuracy": 0.9114,
+        "correct": 9114,
+        "loss": 0.272381591796875,
+        "samples": 10000,
+        "seconds": 2.2059746000013547
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.9062,
+          "correct": 9062,
+          "loss": 0.296068603515625,
+          "samples": 10000,
+          "seconds": 1.685429800003476
+        },
+        "brightness_s2": {
+          "accuracy": 0.8854,
+          "correct": 8854,
+          "loss": 0.354826171875,
+          "samples": 10000,
+          "seconds": 1.74206299999787
+        },
+        "brightness_s3": {
+          "accuracy": 0.8536,
+          "correct": 8536,
+          "loss": 0.45006708984375,
+          "samples": 10000,
+          "seconds": 1.662439200001245
+        },
+        "brightness_s4": {
+          "accuracy": 0.8065,
+          "correct": 8065,
+          "loss": 0.61343876953125,
+          "samples": 10000,
+          "seconds": 1.6398727999985567
+        },
+        "brightness_s5": {
+          "accuracy": 0.735,
+          "correct": 7350,
+          "loss": 0.84212197265625,
+          "samples": 10000,
+          "seconds": 1.6645602999997209
+        },
+        "contrast_s1": {
+          "accuracy": 0.8002,
+          "correct": 8002,
+          "loss": 0.62074296875,
+          "samples": 10000,
+          "seconds": 1.8648223999989568
+        },
+        "contrast_s2": {
+          "accuracy": 0.6672,
+          "correct": 6672,
+          "loss": 1.0947361328125,
+          "samples": 10000,
+          "seconds": 1.6394063999978243
+        },
+        "contrast_s3": {
+          "accuracy": 0.4188,
+          "correct": 4188,
+          "loss": 2.2670451171875,
+          "samples": 10000,
+          "seconds": 1.7287329000027967
+        },
+        "contrast_s4": {
+          "accuracy": 0.2009,
+          "correct": 2009,
+          "loss": 3.928198046875,
+          "samples": 10000,
+          "seconds": 1.609882500000822
+        },
+        "contrast_s5": {
+          "accuracy": 0.1428,
+          "correct": 1428,
+          "loss": 4.066290234375,
+          "samples": 10000,
+          "seconds": 1.6123814999955357
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.2717,
+          "correct": 2717,
+          "loss": 4.479567578125,
+          "samples": 10000,
+          "seconds": 2.323296799993841
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.1448,
+          "correct": 1448,
+          "loss": 5.979537109375,
+          "samples": 10000,
+          "seconds": 2.1234184999993886
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.1227,
+          "correct": 1227,
+          "loss": 5.302498828125,
+          "samples": 10000,
+          "seconds": 2.4896095000003697
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.1038,
+          "correct": 1038,
+          "loss": 4.553463671875,
+          "samples": 10000,
+          "seconds": 2.1535769999973127
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.0981,
+          "correct": 981,
+          "loss": 4.98885078125,
+          "samples": 10000,
+          "seconds": 2.027284800002235
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.5383,
+          "correct": 5383,
+          "loss": 2.059382421875,
+          "samples": 10000,
+          "seconds": 1.8295179000051576
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.2902,
+          "correct": 2902,
+          "loss": 3.2187927734375,
+          "samples": 10000,
+          "seconds": 1.8341947999942931
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.1737,
+          "correct": 1737,
+          "loss": 4.046558203125,
+          "samples": 10000,
+          "seconds": 1.8230536000046413
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1186,
+          "correct": 1186,
+          "loss": 4.492491796875,
+          "samples": 10000,
+          "seconds": 1.7599935000034748
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.1006,
+          "correct": 1006,
+          "loss": 4.90664140625,
+          "samples": 10000,
+          "seconds": 1.7181937999994261
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.2689,
+          "correct": 2689,
+          "loss": 4.496301171875,
+          "samples": 10000,
+          "seconds": 2.3385820999974385
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.1563,
+          "correct": 1563,
+          "loss": 5.199230078125,
+          "samples": 10000,
+          "seconds": 2.2221922999960952
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.1327,
+          "correct": 1327,
+          "loss": 4.508045703125,
+          "samples": 10000,
+          "seconds": 1.8661753999986104
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1075,
+          "correct": 1075,
+          "loss": 4.616124609375,
+          "samples": 10000,
+          "seconds": 1.6224414999960572
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.102,
+          "correct": 1020,
+          "loss": 5.40782265625,
+          "samples": 10000,
+          "seconds": 1.832970600000408
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.83734,
+          "contrast": 0.44598,
+          "gaussian_noise": 0.14822000000000002,
+          "impulse_noise": 0.24428,
+          "shot_noise": 0.15348
+        },
+        "by_severity": {
+          "1": 0.55706,
+          "2": 0.42878,
+          "3": 0.3403,
+          "4": 0.26746,
+          "5": 0.2357
+        },
+        "clean_accuracy_drop": 0.5455399999999999,
+        "mean_accuracy": 0.36586
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 16,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "cutout_rotation",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 0.0,
+        "momentum": 0.9,
+        "name": "cutout16_rotation_w05_colab_s42",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.5,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    },
+    "mixup": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\mixup_alpha10_colab_s42\\best.pt",
+      "checkpoint_epoch": 136,
+      "checkpoint_sha256": "b6d78d61cf47b3db494184ddbc6bfa5b7edbaddcf56544eb1e249bcb799de14d",
+      "checkpoint_validation_accuracy": 0.9212,
+      "clean_test": {
+        "accuracy": 0.9169,
+        "correct": 9169,
+        "loss": 0.353999267578125,
+        "samples": 10000,
+        "seconds": 2.1810465000016848
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.9118,
+          "correct": 9118,
+          "loss": 0.3688232177734375,
+          "samples": 10000,
+          "seconds": 1.7965756000048714
+        },
+        "brightness_s2": {
+          "accuracy": 0.8972,
+          "correct": 8972,
+          "loss": 0.408637744140625,
+          "samples": 10000,
+          "seconds": 1.880174600002647
+        },
+        "brightness_s3": {
+          "accuracy": 0.8686,
+          "correct": 8686,
+          "loss": 0.47837802734375,
+          "samples": 10000,
+          "seconds": 1.831893200003833
+        },
+        "brightness_s4": {
+          "accuracy": 0.8224,
+          "correct": 8224,
+          "loss": 0.599170849609375,
+          "samples": 10000,
+          "seconds": 1.7807580000007874
+        },
+        "brightness_s5": {
+          "accuracy": 0.7535,
+          "correct": 7535,
+          "loss": 0.777939208984375,
+          "samples": 10000,
+          "seconds": 1.9156454999974812
+        },
+        "contrast_s1": {
+          "accuracy": 0.8667,
+          "correct": 8667,
+          "loss": 0.508780517578125,
+          "samples": 10000,
+          "seconds": 1.8062530999959563
+        },
+        "contrast_s2": {
+          "accuracy": 0.8078,
+          "correct": 8078,
+          "loss": 0.6628748046875,
+          "samples": 10000,
+          "seconds": 1.7934411000023829
+        },
+        "contrast_s3": {
+          "accuracy": 0.6653,
+          "correct": 6653,
+          "loss": 1.0343595703125,
+          "samples": 10000,
+          "seconds": 1.859884699995746
+        },
+        "contrast_s4": {
+          "accuracy": 0.3053,
+          "correct": 3053,
+          "loss": 2.0982419921875,
+          "samples": 10000,
+          "seconds": 1.965591599997424
+        },
+        "contrast_s5": {
+          "accuracy": 0.175,
+          "correct": 1750,
+          "loss": 3.0225390625,
+          "samples": 10000,
+          "seconds": 1.772012800000084
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.4531,
+          "correct": 4531,
+          "loss": 1.655789453125,
+          "samples": 10000,
+          "seconds": 2.210039500001585
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.3054,
+          "correct": 3054,
+          "loss": 2.1418693359375,
+          "samples": 10000,
+          "seconds": 2.2122654000049806
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.2321,
+          "correct": 2321,
+          "loss": 2.432441796875,
+          "samples": 10000,
+          "seconds": 1.9862677000055555
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.1332,
+          "correct": 1332,
+          "loss": 2.997880078125,
+          "samples": 10000,
+          "seconds": 2.319522500001767
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.1007,
+          "correct": 1007,
+          "loss": 4.248357421875,
+          "samples": 10000,
+          "seconds": 2.0904025999989244
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.5769,
+          "correct": 5769,
+          "loss": 1.34019482421875,
+          "samples": 10000,
+          "seconds": 1.849570099999255
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.382,
+          "correct": 3820,
+          "loss": 1.9299478515625,
+          "samples": 10000,
+          "seconds": 1.7996247000046424
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.2912,
+          "correct": 2912,
+          "loss": 2.2676330078125,
+          "samples": 10000,
+          "seconds": 1.7990088000005926
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1599,
+          "correct": 1599,
+          "loss": 2.845046484375,
+          "samples": 10000,
+          "seconds": 1.8476394999961485
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.1037,
+          "correct": 1037,
+          "loss": 3.868506640625,
+          "samples": 10000,
+          "seconds": 1.8212715000045137
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.4597,
+          "correct": 4597,
+          "loss": 1.660090625,
+          "samples": 10000,
+          "seconds": 1.972572599996056
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.3106,
+          "correct": 3106,
+          "loss": 2.142750390625,
+          "samples": 10000,
+          "seconds": 1.9353654000005918
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.2131,
+          "correct": 2131,
+          "loss": 2.4579111328125,
+          "samples": 10000,
+          "seconds": 1.8014872999992804
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1113,
+          "correct": 1113,
+          "loss": 3.490325,
+          "samples": 10000,
+          "seconds": 1.9584385000052862
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.1015,
+          "correct": 1015,
+          "loss": 4.505022265625,
+          "samples": 10000,
+          "seconds": 1.7749106000046595
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.8507,
+          "contrast": 0.56402,
+          "gaussian_noise": 0.2449,
+          "impulse_noise": 0.30274,
+          "shot_noise": 0.23924
+        },
+        "by_severity": {
+          "1": 0.65364,
+          "2": 0.5406,
+          "3": 0.45406,
+          "4": 0.30642,
+          "5": 0.24688
+        },
+        "clean_accuracy_drop": 0.47658000000000006,
+        "mean_accuracy": 0.44032
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 0,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "mixup",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 1.0,
+        "momentum": 0.9,
+        "name": "mixup_alpha10_colab_s42",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.0,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    },
+    "rotation": {
+      "checkpoint": "C:\\Users\\Chaofan\\.codex\\worktrees\\da55\\Course Project\\artifacts\\corruption_inputs\\runs\\rotation_w05_colab_s42\\best.pt",
+      "checkpoint_epoch": 89,
+      "checkpoint_sha256": "6a3cc5ba4d8e92a5015b1b892e0a94110fd3ccf3b9b11d45c08e65194615adea",
+      "checkpoint_validation_accuracy": 0.9098,
+      "clean_test": {
+        "accuracy": 0.9023,
+        "correct": 9023,
+        "loss": 0.316779443359375,
+        "samples": 10000,
+        "seconds": 2.273452699999325
+      },
+      "conditions": {
+        "brightness_s1": {
+          "accuracy": 0.897,
+          "correct": 8970,
+          "loss": 0.334992822265625,
+          "samples": 10000,
+          "seconds": 1.712145800003782
+        },
+        "brightness_s2": {
+          "accuracy": 0.8826,
+          "correct": 8826,
+          "loss": 0.3934906005859375,
+          "samples": 10000,
+          "seconds": 1.800285499994061
+        },
+        "brightness_s3": {
+          "accuracy": 0.8537,
+          "correct": 8537,
+          "loss": 0.506213134765625,
+          "samples": 10000,
+          "seconds": 1.6247929000019212
+        },
+        "brightness_s4": {
+          "accuracy": 0.8035,
+          "correct": 8035,
+          "loss": 0.68007216796875,
+          "samples": 10000,
+          "seconds": 1.7760953999968478
+        },
+        "brightness_s5": {
+          "accuracy": 0.7296,
+          "correct": 7296,
+          "loss": 0.94690498046875,
+          "samples": 10000,
+          "seconds": 1.6799509999982547
+        },
+        "contrast_s1": {
+          "accuracy": 0.7993,
+          "correct": 7993,
+          "loss": 0.677148291015625,
+          "samples": 10000,
+          "seconds": 1.7208242999986396
+        },
+        "contrast_s2": {
+          "accuracy": 0.6734,
+          "correct": 6734,
+          "loss": 1.13651337890625,
+          "samples": 10000,
+          "seconds": 1.637337899999693
+        },
+        "contrast_s3": {
+          "accuracy": 0.4204,
+          "correct": 4204,
+          "loss": 2.268981640625,
+          "samples": 10000,
+          "seconds": 1.668615199996566
+        },
+        "contrast_s4": {
+          "accuracy": 0.1693,
+          "correct": 1693,
+          "loss": 3.7495484375,
+          "samples": 10000,
+          "seconds": 1.6492513999983203
+        },
+        "contrast_s5": {
+          "accuracy": 0.1117,
+          "correct": 1117,
+          "loss": 3.793215234375,
+          "samples": 10000,
+          "seconds": 1.6952259999961825
+        },
+        "gaussian_noise_s1": {
+          "accuracy": 0.4066,
+          "correct": 4066,
+          "loss": 2.7570806640625,
+          "samples": 10000,
+          "seconds": 2.657398099996499
+        },
+        "gaussian_noise_s2": {
+          "accuracy": 0.2265,
+          "correct": 2265,
+          "loss": 4.122786328125,
+          "samples": 10000,
+          "seconds": 2.019366500004253
+        },
+        "gaussian_noise_s3": {
+          "accuracy": 0.163,
+          "correct": 1630,
+          "loss": 4.748790234375,
+          "samples": 10000,
+          "seconds": 2.071438200000557
+        },
+        "gaussian_noise_s4": {
+          "accuracy": 0.1513,
+          "correct": 1513,
+          "loss": 5.157165234375,
+          "samples": 10000,
+          "seconds": 2.1831301000056555
+        },
+        "gaussian_noise_s5": {
+          "accuracy": 0.1332,
+          "correct": 1332,
+          "loss": 6.53873359375,
+          "samples": 10000,
+          "seconds": 2.0325366999968537
+        },
+        "impulse_noise_s1": {
+          "accuracy": 0.633,
+          "correct": 6330,
+          "loss": 1.384621484375,
+          "samples": 10000,
+          "seconds": 1.672193200000038
+        },
+        "impulse_noise_s2": {
+          "accuracy": 0.3823,
+          "correct": 3823,
+          "loss": 2.656251171875,
+          "samples": 10000,
+          "seconds": 1.6410646000003908
+        },
+        "impulse_noise_s3": {
+          "accuracy": 0.2389,
+          "correct": 2389,
+          "loss": 3.78449296875,
+          "samples": 10000,
+          "seconds": 1.8322930000067572
+        },
+        "impulse_noise_s4": {
+          "accuracy": 0.1598,
+          "correct": 1598,
+          "loss": 5.046820703125,
+          "samples": 10000,
+          "seconds": 1.6955541999996058
+        },
+        "impulse_noise_s5": {
+          "accuracy": 0.1406,
+          "correct": 1406,
+          "loss": 6.22172265625,
+          "samples": 10000,
+          "seconds": 1.6918777000028058
+        },
+        "shot_noise_s1": {
+          "accuracy": 0.4006,
+          "correct": 4006,
+          "loss": 2.836841796875,
+          "samples": 10000,
+          "seconds": 2.124958299995342
+        },
+        "shot_noise_s2": {
+          "accuracy": 0.2326,
+          "correct": 2326,
+          "loss": 4.03560078125,
+          "samples": 10000,
+          "seconds": 2.244457399996463
+        },
+        "shot_noise_s3": {
+          "accuracy": 0.1715,
+          "correct": 1715,
+          "loss": 4.532062890625,
+          "samples": 10000,
+          "seconds": 1.9143490999995265
+        },
+        "shot_noise_s4": {
+          "accuracy": 0.1548,
+          "correct": 1548,
+          "loss": 5.648609765625,
+          "samples": 10000,
+          "seconds": 1.8244706000041333
+        },
+        "shot_noise_s5": {
+          "accuracy": 0.1336,
+          "correct": 1336,
+          "loss": 7.09963046875,
+          "samples": 10000,
+          "seconds": 1.6791855999981635
+        }
+      },
+      "summary": {
+        "by_corruption": {
+          "brightness": 0.83328,
+          "contrast": 0.43482,
+          "gaussian_noise": 0.21612,
+          "impulse_noise": 0.31092,
+          "shot_noise": 0.21862
+        },
+        "by_severity": {
+          "1": 0.6273,
+          "2": 0.47948,
+          "3": 0.3695,
+          "4": 0.28774,
+          "5": 0.24974000000000002
+        },
+        "clean_accuracy_drop": 0.499548,
+        "mean_accuracy": 0.402752
+      },
+      "training_config": {
+        "backend": "xla",
+        "batch_size": 128,
+        "cpu_threads": 4,
+        "cutout_length": 0,
+        "data_root": "/content/drive/MyDrive/ECE661-Colab/data",
+        "download": true,
+        "epochs": 160,
+        "learning_rate": 0.1,
+        "lr_gamma": 0.1,
+        "max_train_batches": null,
+        "max_val_batches": null,
+        "method": "rotation",
+        "milestones": [
+          80,
+          120
+        ],
+        "mixup_alpha": 0.0,
+        "momentum": 0.9,
+        "name": "rotation_w05_colab_s42",
+        "num_workers": 0,
+        "output_root": "/content/drive/MyDrive/ECE661-Colab/runs",
+        "rotation_weight": 0.5,
+        "seed": 42,
+        "split_path": "/content/drive/MyDrive/ECE661-Colab/splits/cifar10_s661.npz",
+        "split_seed": 661,
+        "synthetic": false,
+        "synthetic_train_size": 256,
+        "synthetic_val_size": 131,
+        "weight_decay": 0.0001
+      }
+    }
+  },
+  "protocol": {
+    "backend": "cpu",
+    "batch_size": 128,
+    "clean_images_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04",
+    "corruption_seed": 661,
+    "corruptions": [
+      "gaussian_noise",
+      "shot_noise",
+      "impulse_noise",
+      "brightness",
+      "contrast"
+    ],
+    "dataset": "cifar10_test",
+    "device": "cpu",
+    "evaluator_sha256": "d3eaa932796ec1b9304d69a639c56d31c64c7b7cb7bab1557121ae2756c725d2",
+    "labels_sha256": "cbb7365de8ed11f05cc4c3a1e7f78144127c5e851efd83762fb18202461230bb",
+    "official_test_used": true,
+    "packages": {
+      "Pillow": "11.3.0",
+      "ece661-regularization": "0.1.0",
+      "imagecorruptions": "1.1.2",
+      "libtpu": null,
+      "numpy": "2.3.3",
+      "opencv": "4.11.0",
+      "scikit-image": "0.25.2",
+      "scipy": "1.16.3",
+      "setuptools": "80.9.0",
+      "torch": "2.11.0+cpu",
+      "torch-tpu": null,
+      "torch-xla": null,
+      "torchvision": "0.26.0+cpu"
+    },
+    "precision": "float32",
+    "samples": 10000,
+    "severities": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "split_seed": 661,
+    "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd",
+    "xla_mat_mul_precision": null
+  },
+  "schema_version": 1,
+  "updated_utc": "2026-12-06T06:02:29.223381+00:00"
+}

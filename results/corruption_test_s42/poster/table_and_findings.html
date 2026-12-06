@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clean accuracy and corruption robustness on CIFAR-10</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #18303d;
+      background: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 32px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 18px; text-align: left; font-size: 28px; line-height: 1.15; font-weight: bold; }
+    th, td { padding: 11px 12px; text-align: right; line-height: 1.25; }
+    th { font-weight: 600; }
+    thead { border-top: 3px solid #22566a; border-bottom: 1.5px solid #22566a; }
+    thead th { vertical-align: bottom; }
+    tr > :first-child { padding-left: 0; text-align: left; }
+    tr > :last-child { padding-right: 0; }
+    tbody tr { border-bottom: 1px solid #d4dde1; }
+    tbody tr:last-child { border-bottom: 2px solid #22566a; }
+    tbody th { font-weight: normal; }
+    strong { color: #144b61; }
+    .note { margin: 12px 0 26px; color: #46545b; font-size: 14px; line-height: 1.5; }
+    h2 { margin: 0 0 7px; font-size: 21px; }
+    .finding { margin: 0 0 12px; font-size: 17px; line-height: 1.48; }
+    .severity-results { margin: 28px 0; }
+    .severity-results figure { margin: 20px 0 28px; }
+    .severity-results img { display: block; width: 100%; height: auto; }
+    .severity-results figcaption { font-size: 15px; color: #46545b; line-height: 1.45; }
+    @media (max-width: 650px) {
+      main { padding: 24px 12px; }
+      th, td { padding: 9px 4px; font-size: 14px; }
+      h1 { font-size: 24px; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 15mm; }
+      main { max-width: none; padding: 0; }
+      table, figure { break-inside: avoid; }
+      .severity-results figure { max-width: 215mm; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="table-title">Clean accuracy and corruption robustness on CIFAR-10</h1>
+  <table aria-labelledby="table-title" aria-describedby="table-note">
+    <thead>
+      <tr>
+        <th scope="col">ResNet-20 model</th>
+        <th scope="col">Clean test<br>accuracy (%)</th>
+        <th scope="col">Mean corruption<br>accuracy (%)</th>
+        <th scope="col">Training + validation<br>time (min)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Baseline</th><td>90.79</td><td>39.19</td><td>42.87</td></tr>
+      <tr><th scope="row">Cutout-16</th><td><strong>92.51</strong></td><td>37.31</td><td>41.86</td></tr>
+      <tr><th scope="row">Mixup</th><td>91.69</td><td><strong>44.03</strong></td><td>43.20</td></tr>
+      <tr><th scope="row">Cutout + Mixup</th><td>90.97</td><td>40.64</td><td>43.06</td></tr>
+      <tr><th scope="row">Rotation</th><td>90.23</td><td>40.28</td><td>68.96</td></tr>
+      <tr><th scope="row">Cutout + Rotation</th><td>91.14</td><td>36.59</td><td>66.16</td></tr>
+    </tbody>
+  </table>
+  <p class="note" id="table-note">Single training seed (42). Corruption accuracy is the unweighted mean across five corruption types and five severity levels, each evaluated on CPU using all 10,000 official test images. Time sums 160 training and validation epochs on Colab TPU and excludes setup and checkpoint I/O.</p>
+  <section>
+    <h2>Findings</h2>
+    <p class="finding">Mixup had the highest mean accuracy across the 25 corruption conditions (44.03%), 4.84 percentage points above baseline. It led on Gaussian noise, shot noise and contrast. Rotation led on impulse noise (31.09%). Cutout-16 scored highest on clean images (92.51%) and brightness (85.37%). Cutout + Rotation had the lowest mean corruption accuracy (36.59%) and ranked last on all three noise types.</p>
+  </section>
+  <section class="severity-results" aria-labelledby="severity-title">
+    <h2 id="severity-title">The leading model changes at severity 4</h2>
+    <p class="finding">Averaged equally across the five corruption types, Mixup ranked first at severities 1, 2 and 3 (65.36%, 54.06% and 45.41%). Cutout + Mixup moved from fifth at severity 1 to first at severities 4 and 5 (31.15% and 26.41%). At severity 5, Rotation ranked second at 24.97% and Mixup ranked third at 24.69%.</p>
+    <figure>
+      <img src="../severity/accuracy_rank_by_severity.svg" alt="Six models ranked at each severity. Mixup leads at severities 1 through 3. Cutout plus Mixup leads at severities 4 and 5. Each cell gives the accuracy and rank.">
+      <figcaption>Rank 1 indicates the highest accuracy across the same five corruption types at that severity.</figcaption>
+    </figure>
+    <h2>Accuracy loss from each model’s own clean score</h2>
+    <p class="finding">At severity 5, Cutout + Mixup lost the fewest percentage points (90.97% clean to 26.41%, a 64.56-point drop). Cutout-16 started highest on clean images and lost the most (92.51% to 23.65%, a 68.86-point drop). Rotation led all three noise types at this severity, with 13.32% on Gaussian noise, 13.36% on shot noise and 14.06% on impulse noise.</p>
+    <figure>
+      <img src="../severity/clean_drop_by_severity.svg" alt="Six charts with the same vertical scale show each model’s clean accuracy minus its mean corrupted accuracy at each severity, in percentage points.">
+      <figcaption>Each model uses its own clean test accuracy as the reference. Lower values indicate a smaller loss. <a href="../severity/severity_summary.csv">Exact scores and ranks for all 30 model–severity pairs</a>.</figcaption>
+    </figure>
+  </section>
+</main>
+</body>
+</html>

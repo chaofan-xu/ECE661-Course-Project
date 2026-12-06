@@ -1,0 +1,52 @@
+{
+  "backend": "cpu",
+  "batch_size": 128,
+  "checkpoint_epoch": 136,
+  "checkpoint_sha256": "b6d78d61cf47b3db494184ddbc6bfa5b7edbaddcf56544eb1e249bcb799de14d",
+  "cutout_length": 0,
+  "method": "mixup",
+  "mixup_alpha": 1.0,
+  "packages": {
+    "ece661-regularization": "0.1.0",
+    "libtpu": null,
+    "numpy": "2.3.3",
+    "torch": "2.11.0+cpu",
+    "torch-tpu": null,
+    "torch-xla": null,
+    "torchvision": "0.26.0+cpu"
+  },
+  "partitions": {
+    "test": {
+      "images_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04",
+      "labels_sha256": "cbb7365de8ed11f05cc4c3a1e7f78144127c5e851efd83762fb18202461230bb",
+      "samples": 10000
+    },
+    "validation": {
+      "images_sha256": "ba77b4b716f71267fbdae707761801f19b3f00b8c40b7531652e1cdeaf924d73",
+      "labels_sha256": "7c3fcd627687caa6ce132616f1d7f98250b193ad8495636d66cb44e6fbbcff7f",
+      "samples": 5000
+    }
+  },
+  "precision": "float32",
+  "rotation_weight": 0.0,
+  "run": "mixup_alpha10_colab_s42",
+  "scores": {
+    "test": {
+      "accuracy": 0.9169,
+      "correct": 9169,
+      "loss": 0.353999267578125,
+      "samples": 10000,
+      "seconds": 1.7280606999993324
+    },
+    "validation": {
+      "accuracy": 0.9212,
+      "correct": 4606,
+      "loss": 0.344777685546875,
+      "samples": 5000,
+      "seconds": 0.8420616000003065
+    }
+  },
+  "split_seed": 661,
+  "split_sha256": "ce04d3df9d0187afbf3b3a2294fb6074fcf5040efc996c0161b61e71f325cecd",
+  "training_seed": 42
+}

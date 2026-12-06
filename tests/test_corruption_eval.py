@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import mean
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -20,6 +21,23 @@ from scripts import evaluate_corruptions
 
 
 class CorruptionEvaluationTests(unittest.TestCase):
+    def test_test_partition_reads_the_whole_official_set_without_train_indices(self):
+        training = SimpleNamespace(data=np.zeros((3, 1, 1, 3), dtype=np.uint8), targets=[1, 2, 3])
+        testing = SimpleNamespace(data=np.full((10_000, 1, 1, 3), 12, dtype=np.uint8),
+                                  targets=np.arange(10_000) % 10)
+        with (patch("torchvision.datasets.CIFAR10", side_effect=[training, training, testing]) as dataset,
+              patch.object(evaluate_corruptions, "load_or_create_split",
+                           return_value=(np.array([0, 2]), np.array([1])))):
+            validation, val_labels = evaluate_corruptions.load_partition("data", "split.npz", 661, "validation")
+            self.assertEqual(len(validation), 1)
+            self.assertEqual(val_labels.tolist(), [2])
+            self.assertEqual(dataset.call_count, 1)
+            images, labels = evaluate_corruptions.load_partition("data", "split.npz", 661, "test")
+            self.assertIs(images, testing.data)
+            np.testing.assert_array_equal(labels, testing.targets)
+            self.assertEqual([call.kwargs["train"] for call in dataset.call_args_list], [True, True, False])
+            self.assertTrue(all(not call.kwargs["download"] for call in dataset.call_args_list))
+
     def test_rotation_models_reuse_the_saved_corrupted_images(self):
         threads = torch.get_num_threads()
         torch.set_num_threads(1)
@@ -51,10 +69,12 @@ class CorruptionEvaluationTests(unittest.TestCase):
                 })
                 checkpoints[method] = str(checkpoint)
 
-            def run(methods):
+            def run(methods, partition=None, destination=output):
                 argv = ["evaluate_corruptions.py", "--data-root", str(root), "--split-path", str(split),
-                        "--output-dir", str(output), "--batch-size", "2",
+                        "--output-dir", str(destination), "--batch-size", "2",
                         "--checkpoint", *(checkpoints[method] for method in methods)]
+                if partition:
+                    argv.extend(["--split", partition])
                 with patch.object(sys, "argv", argv), redirect_stdout(StringIO()):
                     evaluate_corruptions.main()
 
@@ -64,7 +84,7 @@ class CorruptionEvaluationTests(unittest.TestCase):
             initial = ("baseline", "cutout", "mixup", "cutout_mixup")
             remaining = ("rotation", "cutout_rotation")
             report_path = output / "report.json"
-            with (patch.object(evaluate_corruptions, "load_validation", return_value=(clean, labels)),
+            with (patch.object(evaluate_corruptions, "load_partition", return_value=(clean, labels)) as load,
                   patch.object(evaluate_corruptions, "evaluation_packages", return_value={}),
                   patch.object(evaluate_corruptions, "corrupt_images", side_effect=corrupt) as generate):
                 run(initial)
@@ -73,6 +93,9 @@ class CorruptionEvaluationTests(unittest.TestCase):
                 self.assertEqual(generate.call_count, 25)
                 self.assertFalse(first["protocol"]["official_test_used"])
                 self.assertEqual((output / "split.npz").read_bytes(), split.read_bytes())
+                with self.assertRaisesRegex(ValueError, "partition differs"):
+                    run(initial, "test")
+                self.assertEqual(load.call_count, 1)
 
                 cache_file = output / first["images"]["gaussian_noise_s1"]["file"]
                 original = cache_file.read_bytes()
@@ -104,6 +127,40 @@ class CorruptionEvaluationTests(unittest.TestCase):
                 for row in rows:
                     condition = f"{row['corruption']}_s{row['severity']}"
                     self.assertEqual(row["image_sha256"], final["images"][condition]["sha256"])
+
+                test_output = root / "test_evaluation"
+                (test_output / "images").mkdir(parents=True)
+                orphan = test_output / "images" / "gaussian_noise_s1.npy"
+                np.save(orphan, np.zeros_like(clean))
+                run(evaluate_corruptions.METHODS, "test", test_output)
+                self.assertEqual(generate.call_count, 50)
+                self.assertTrue(np.any(np.load(orphan)))
+                test_report = json.loads((test_output / "report.json").read_text())
+                self.assertEqual(test_report["protocol"]["dataset"], "cifar10_test")
+                self.assertTrue(test_report["protocol"]["official_test_used"])
+                for model in test_report["models"].values():
+                    self.assertIn("clean_test", model)
+                    self.assertNotIn("clean_validation", model)
+                with (test_output / "conditions.csv").open(newline="") as handle:
+                    rows = list(csv.DictReader(handle))
+                self.assertEqual(len(rows), 150)
+                self.assertEqual(len({(r["method"], r["corruption"], r["severity"]) for r in rows}), 150)
+                with self.assertRaisesRegex(ValueError, "partition differs"):
+                    run(initial, destination=test_output)
+
+                # Simulate an archived validation run from before the split option.
+                legacy_source = b"old validation evaluator bytes"
+                legacy_hash = sha256(legacy_source).hexdigest()
+                final["protocol"]["evaluator_sha256"] = legacy_hash
+                (output / "evaluate_corruptions.py").write_bytes(legacy_source)
+                report_path.write_text(json.dumps(final))
+                with patch.object(evaluate_corruptions, "LEGACY_VALIDATION_HASHES", {legacy_hash}):
+                    run(initial)
+                resumed = json.loads(report_path.read_text())
+                new_hash = resumed["completed_sessions"][-1]["evaluator_sha256"]
+                self.assertEqual(resumed["protocol"]["evaluator_sha256"], legacy_hash)
+                self.assertEqual(sha256((output / f"evaluate_corruptions_{new_hash}.py").read_bytes()).hexdigest(),
+                                 new_hash)
 
 
 if __name__ == "__main__":
