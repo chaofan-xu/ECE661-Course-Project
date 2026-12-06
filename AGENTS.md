@@ -209,5 +209,5 @@
 - 已通过 Colab CLI 接入现有 v5e-1 内核，完成六模型 PyTorch/XLA 2.9 正式 FGSM：全部 10,000 张测试图像、五档 epsilon，共 30 条结果。未重训或重新选参。
 - 模型检查点、数据集及划分哈希与 CPU 评估一致；clean accuracy 全部一致，但 FGSM 最大相差 2.19 个百分点（Cutout，epsilon 2/255）。不能将两套数值混写为同一环境，也不能把差异简单视为显示舍入。设备与框架版本同时改变，此对照不能分离两者影响。
 - 六模型在同一 PyTorch 2.9 环境的 CPU/TPU 梯度检查已实际执行：16 张验证图像，梯度相对 L2 差异约 0.40%-0.44%，clean prediction agreement 100%，FGSM-8 prediction agreement 93.75%-100%。这不是全测试集攻击完全等价的证明。
-- 结果与曲线见 `results/fgsm_tpu29_s42/`，带输出记录见 `notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb`。准备环境和下载阶段在原 notebook 中执行；完成版明确区分这些未记录输出的准备格和实际捕获的评估格。
+- 结果与曲线见 `results/fgsm_tpu29_s42/`，带输出记录见 `notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb`。2026-12-06 已替换为用户下载的完整 Run all 记录：8 个代码格按顺序执行、无错误输出，包含准备环境、模型下载校验、梯度检查、表格曲线和导出。正式评估复用了已完成的六模型结果，不是新的独立重复实验；原始文件校验见 `results/fgsm_tpu29_s42/notebook_verification.json`。
 - 共享目录的快捷方式可以解析到原输入，但新建结果目录未稳定保留，立即写入/读回不能证明已同步。成功评估改存当前账号自己的 `MyDrive/ECE661-FGSM`，通过 Drive 文件 ID、大小及 MD5 核验结果和 ZIP，另有本地下载备份。不要仅凭网页名称区分 Drive 允许存在的同名目录。

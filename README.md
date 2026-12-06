@@ -148,6 +148,8 @@ CPU 结果可用于报告，无需为了报告重训或等待 TPU 配额。
 [TPU 2.9 评估 notebook](notebooks/Kaixiang_FGSM_TPU29.ipynb)用于复现。
 后续六模型 TPU 复测也已完成，见 [TPU 结果与曲线](results/fgsm_tpu29_s42/README.md)
 及 [带输出的 TPU notebook](notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb)。
+2026-12-06 已更新为完整 Run all 记录，包含环境准备、模型校验、结果表和嵌入曲线；
+8 个代码格均执行完成，无错误输出。测试阶段正常复用已完成的六模型结果。
 两套评估的模型和数据哈希一致，clean accuracy 一致，但 FGSM 最大相差 **2.19 个百分点**。
 报告若采用 TPU 结果，应使用完整的 TPU 表格和曲线；CPU 结果保留为独立对照。
 

@@ -2,6 +2,20 @@
 
 最新状态：已核验九个下载的正式检查点，完整 5,000 张验证图像均复现保存的准确率。六个选定模型已分别完成 CPU/PyTorch 2.11 与 TPU/PyTorch-XLA 2.9 的全测试集 FGSM，均为 10,000 张图像、五档 epsilon。模型/数据哈希与 clean accuracy 一致，FGSM 最大相差 2.19 个百分点。见 [CPU results](../results/fgsm_cpu_s42/README.md) 与 [TPU results](../results/fgsm_tpu29_s42/README.md)。下文按日期保留早期检查记录，不代表当前实验仍未完成。
 
+## Saved TPU notebook verification (2026-12-06)
+
+The user downloaded the completed Run all notebook from Colab. Its eight code
+cells have execution counts 1 through 8 and no error outputs. The setup and
+download stages now have saved output; the helper-definition cell intentionally
+has none. The HTML table contains all six models and five conditions, matching
+the committed TPU report. The curve is embedded as PNG. The export cell reached
+its success message after the ZIP integrity assertion. Evaluation reused the
+existing six completed results, so this is not an independent repeat.
+
+The exact downloaded notebook is stored at
+`notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb`; its checksum and comparison checks
+are in `results/fgsm_tpu29_s42/notebook_verification.json`.
+
 ## Mixup 本机验证（2026-11-11）
 
 本机 Windows，Python 3.12.13，torch 2.11.0+cpu、torchvision 0.26.0+cpu、NumPy 2.3.3、Pillow 11.3.0。验证环境位于被忽略的 `.venv-check/`，使用本机缓存的 Python 包创建隔离环境，并按未修改的 `requirements-cpu.txt` 安装依赖。当前环境的解释器为 `.venv-check/python.exe`；README 的通用 `.venv/Scripts/python.exe` 路径需相应替换。

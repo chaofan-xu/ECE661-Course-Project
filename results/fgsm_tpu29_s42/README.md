@@ -19,8 +19,14 @@ No training or model selection was repeated.
 ## Evidence and comparison
 
 - [Completed notebook](../../notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb)
-  records the successful gradient, evaluation, plot and export outputs.
-  Setup had already run in the original notebook; those outputs are not present.
+  is the user's saved Run all execution from December 6, 2026. All eight code
+  cells executed in order without error outputs, including setup, model checks,
+  gradient checks, evaluation, plotting and export. The result table and PNG
+  curve are embedded. The helper-definition cell produces no output by design.
+  This execution reused the six completed full-test evaluations; it did not
+  repeat training or produce a new independent evaluation. Detailed subprocess
+  logs remain in Drive. See `notebook_verification.json` for the file checksum
+  and checks against the committed results.
 - `report.json` and `conditions.csv` contain all 30 test conditions and counts.
   `code/` preserves the exact evaluation source bytes referenced by the report.
 - `trained_model_gradient_check.json` compares CPU/TPU in the same PyTorch 2.9
@@ -43,9 +49,15 @@ single-step FGSM results, not a claim of general adversarial robustness.
 
 Use [the TPU evaluation notebook](../../notebooks/Kaixiang_FGSM_TPU29.ipynb).
 Shared training files are read through `ROOT`; new downloads and results go to
-the runtime account's own `MyDrive/ECE661-FGSM`. The successful run reused the
-already-downloaded teammate models in the original input directory; all model
-hashes are recorded. Checkpoints and the split remain outside Git.
+the runtime account's own `MyDrive/ECE661-FGSM`. The saved Run all execution
+downloaded the four teammate model directories into that workspace, checked all
+six selected model directories, and reused the completed evaluation report.
+All model hashes are recorded. Checkpoints and the split remain outside Git.
+
+The export cell checked ZIP integrity before saving
+`MyDrive/ECE661-FGSM/handoff/kaixiang_fgsm_tpu29_results.zip`.
+The completed notebook is the execution record; use the separate notebook
+without outputs above when reproducing the workflow.
 
 During recovery, the shared-path output folder did not remain available after
 an immediate write/read probe. This was not evidence of a model or gradient

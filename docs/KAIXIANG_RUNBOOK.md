@@ -4,7 +4,7 @@ Based on `colab_run` commit `70d6075`. Local implementation is on
 `kaixiang/rotation-fgsm`. Formal results must come from completed experiments;
 CPU pilots and synthetic checks are not final accuracy or robustness results.
 
-## Completed results (2026-12-05)
+## Completed results (updated 2026-12-06)
 
 Both Rotation settings and Cutout + Rotation completed 160 epochs. The selected
 Rotation and combination checkpoints have been downloaded and independently
@@ -20,6 +20,16 @@ environment. The subsequent [full TPU 2.9 evaluation](../results/fgsm_tpu29_s42/
 is also complete, with saved outputs and a CPU/TPU comparison. Clean accuracy
 matches; FGSM differences reach 2.19 percentage points. Use one complete,
 explicitly labeled evaluation table and curve in the report.
+
+The [completed TPU notebook](../notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb)
+now contains the user's full Run all record, including setup output, the result
+table and embedded curve. All eight code cells executed without error outputs.
+The full-test stage reused the six completed evaluations; no retraining or
+independent repeat is implied. The runnable notebook remains a separate file.
+
+Kaixiang's Rotation, Cutout + Rotation and FGSM records are available. The team
+still needs to assemble the corruption evaluation results and final report and
+poster; this handoff does not establish that those deliverables are complete.
 
 The setup and selection instructions below document the earlier workflow.
 The original Cutout selection was initially taken from team documentation and

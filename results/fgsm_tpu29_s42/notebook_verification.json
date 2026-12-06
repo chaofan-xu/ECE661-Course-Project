@@ -1,0 +1,31 @@
+{
+  "verified_date": "2026-12-06",
+  "notebook": "notebooks/Kaixiang_FGSM_TPU29_Completed.ipynb",
+  "source_filename": "Kaixiang_FGSM_TPU29 (1).ipynb",
+  "notebook_sha256": "a86470418a742ee713a65b96551e09892a6c04ece1a40c65ce270d88aeb589f9",
+  "notebook_bytes": 216146,
+  "code_cells": 8,
+  "execution_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "error_outputs": 0,
+  "nbformat_valid": true,
+  "code_matches_runnable_notebook": true,
+  "result_table_matches_report": true,
+  "models": 6,
+  "conditions_per_model": 5,
+  "samples_per_condition": 10000,
+  "gradient_check_matches_saved_report": true,
+  "embedded_png_matches_saved_curve": true,
+  "evaluation_source_hashes_match_report": true,
+  "archive_success_output_present": true,
+  "report_sha256": "edb529c5180141c4f304eb2993894156df7393dc81c4bff69e83ba3e1928fa3f",
+  "execution_note": "Run all reran setup and gradient checks, reused six completed full-test evaluations, and regenerated plots and the export. It is not an independent evaluation repeat."
+}
