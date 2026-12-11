@@ -46,3 +46,8 @@ Desktop.ini
 *.egg-info/
 /build/
 /dist/
+
+# Local documentation and report files
+/docs/
+/Report/
+/README-zh.md
